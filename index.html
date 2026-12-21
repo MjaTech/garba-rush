@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>GARBA RUSH — Le Maquis d'Abidjan</title>
+
+<!-- ============ TELEGRAM WEBAPP SDK ============ -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!-- ============ CONFIG PHASE 0 ============ -->
+<script>
+window.GARBA_CONFIG = {
+  // ⚠️ À REMPLACER par la vraie date du launch Pump.fun (format ISO, UTC)
+  TOKEN_LAUNCH_DATE: '2026-02-15T20:00:00Z',
+  // ⚠️ 1 jour avant le launch (date limite Early Player)
+  EARLY_PLAYER_DEADLINE: '2026-02-14T23:59:59Z',
+  TOKEN_NAME: 'GARBA',
+  // ⚠️ À REMPLACER au Jour 4 (création du canal)
+  TELEGRAM_CHANNEL: 'https://t.me/GarbaRushCI',
+  X_ACCOUNT: 'https://x.com/GarbaRushCI',
+};
+
+// ⚠️ Au Jour 3 : remplir avec tes clés Supabase
+// Laisser vide tant que Supabase n'est pas configuré → le classement reste caché
+window.SUPABASE_URL = '';
+window.SUPABASE_KEY = '';
+</script>
+
+<style>
+  :root {
+    --orange: #FF8200;
+    --green: #009E60;
+    --white: #FFFFFF;
+    --dark: #1a1410;
+    --cream: #FFF5E1;
+    --red: #E63946;
+    --gold: #FFD700;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Trebuchet MS', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0d0a08;
+    color: var(--cream);
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #app {
+    width: 100%;
+    max-width: 460px;
+    height: 100vh;
+    max-height: 900px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #FF8200 0%, #FFB347 30%, #FFD699 55%, #6FB070 75%, #3E7A3E 100%);
+    box-shadow: 0 0 60px rgba(0,0,0,.6);
+  }
+
+  .sky-sun {
+    position: absolute; top: 8%; right: 12%;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, #FFF5B0, #FFD700 60%, #FF8200);
+    box-shadow: 0 0 40px rgba(255,215,0,.6);
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse { 50% { box-shadow: 0 0 70px rgba(255,215,0,.9); } }
+  
+  .skyline {
+    position: absolute; bottom: 45%; left: 0; right: 0; height: 90px;
+    display: flex; align-items: flex-end; gap: 3px;
+    opacity: .35;
+  }
+  .skyline div { flex: 1; background: #3a1f08; border-radius: 3px 3px 0 0; }
+
+  /* ============ TITLE SCREEN ============ */
+  #titleScreen {
+    position: absolute; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 20px; text-align: center;
+    background: linear-gradient(180deg, rgba(255,130,0,.95), rgba(0,158,96,.95));
+    transition: opacity .4s;
+    overflow-y: auto;
+  }
+  #titleScreen.hidden { opacity: 0; pointer-events: none; }
+  
+  .title-logo {
+    font-size: 54px; font-weight: 900; letter-spacing: 2px;
+    color: var(--white);
+    text-shadow: 4px 4px 0 var(--dark), 0 0 30px rgba(255,215,0,.6);
+    transform: rotate(-2deg);
+    margin-bottom: 4px;
+  }
+  .title-sub {
+    font-size: 16px; font-weight: bold; letter-spacing: 4px;
+    color: var(--cream); margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .title-flag {
+    display: flex; height: 8px; width: 90px; margin: 12px auto 20px;
+    border-radius: 4px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  .title-flag div { flex: 1; }
+  .title-flag .f-orange { background: #FF8200; }
+  .title-flag .f-white  { background: #FFFFFF; }
+  .title-flag .f-green  { background: #009E60; }
+
+  .title-tag {
+    font-size: 15px; color: var(--dark);
+    background: rgba(255,255,255,.85);
+    padding: 8px 18px; border-radius: 999px;
+    font-weight: bold; margin-bottom: 22px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.25);
+  }
+
+  .title-emoji-row {
+    font-size: 36px; letter-spacing: 8px; margin-bottom: 20px;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,.3));
+  }
+
+  .btn-big {
+    font-family: inherit;
+    font-size: 20px; font-weight: 900; letter-spacing: 1px;
+    padding: 18px 44px; border-radius: 16px; border: none; cursor: pointer;
+    background: linear-gradient(180deg, #FFD700, #FF8200);
+    color: var(--dark);
+    box-shadow: 0 6px 0 #B85A00, 0 8px 20px rgba(0,0,0,.4);
+    transition: transform .08s;
+    text-transform: uppercase;
+  }
+  .btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 #B85A00; }
+  .btn-big:disabled { opacity: .5; cursor: not-allowed; }
+
+  .title-best {
+    margin-top: 10px; font-size: 13px; color: var(--dark);
+    background: rgba(255,255,255,.7);
+    padding: 6px 14px; border-radius: 999px;
+    font-weight: bold;
+  }
+
+  .title-credit {
+    position: absolute; bottom: 14px; left: 0; right: 0;
+    font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,.6);
+  }
+
+  /* ============ GAME SCREEN ============ */
+  #gameScreen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top, 0);
+  }
+  #gameScreen.hidden { display: none; }
+
+  #hud {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; gap: 8px;
+    background: rgba(26,20,16,.7);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--dark);
+  }
+  .hud-box {
+    background: rgba(255,255,255,.1);
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+    padding: 6px 10px; min-width: 78px;
+    text-align: center;
+    color: var(--white);
+  }
+  .hud-label { font-size: 9px; letter-spacing: 1px; opacity: .7; font-weight: bold; }
+  .hud-value { font-size: 16px; font-weight: 900; color: var(--gold); }
+  .hud-value.small { font-size: 14px; }
+  #hudQuartier .hud-value { color: var(--white); font-size: 13px; }
+
+  #customerArea {
+    flex: 0 0 auto;
+    padding: 14px 12px 8px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+  }
+
+  .customer-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    display: flex; flex-direction: column; align-items: center;
+    transition: transform .3s, opacity .3s;
+  }
+  .customer-wrap.enter { animation: custEnter .35s ease-out; }
+  .customer-wrap.leave { animation: custLeave .35s ease-in forwards; }
+  @keyframes custEnter {
+    from { transform: translateX(-60px); opacity: 0; }
+    to   { transform: translateX(0);     opacity: 1; }
+  }
+  @keyframes custLeave {
+    to { transform: translateX(60px); opacity: 0; }
+  }
+
+  .cust-avatar {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: linear-gradient(180deg, #FFF5E1, #FFD699);
+    border: 4px solid var(--dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.3);
+    position: relative;
+  }
+  .cust-avatar.angry { animation: shake .3s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .cust-name {
+    margin-top: 6px;
+    font-size: 14px; font-weight: 900; letter-spacing: 1px;
+    color: var(--dark);
+    background: rgba(255,255,255,.9);
+    padding: 3px 12px; border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(0,0,0,.2);
+  }
+  .cust-quote {
+    font-size: 11px; color: var(--dark); opacity: .8;
+    margin-top: 4px; font-style: italic;
+  }
+
+  .order-bubble {
+    margin-top: 10px;
+    background: var(--white);
+    border: 3px solid var(--dark);
+    border-radius: 16px;
+    padding: 8px 10px;
+    position: relative;
+    box-shadow: 0 4px 0 rgba(0,0,0,.25);
+    display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: center;
+    gap: 4px; min-height: 54px;
+    max-width: 100%;
+  }
+  .order-bubble::before {
+    content: '';
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid var(--dark);
+  }
+  .order-bubble::after {
+    content: '';
+    position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid var(--white);
+  }
+  .order-item {
+    display: flex; align-items: center; gap: 2px;
+    padding: 4px 8px; border-radius: 8px;
+    background: #F5E6C8;
+    border: 2px solid var(--dark);
+    font-size: 18px;
+    transition: all .2s;
+  }
+  .order-item.done {
+    background: #B8F0B8; border-color: var(--green);
+    transform: scale(1.1);
+  }
+  .order-item .count {
+    font-size: 12px; font-weight: 900; color: var(--dark);
+    margin-left: 1px;
+  }
+
+  .patience-wrap {
+    margin-top: 10px;
+    width: 100%; max-width: 280px;
+    height: 12px;
+    background: rgba(0,0,0,.3);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid var(--dark);
+  }
+  #patienceBar {
+    height: 100%;
+    background: linear-gradient(90deg, #6BCB77, #FFD700 50%, #FF5C5C);
+    background-size: 200% 100%;
+    width: 100%;
+    transition: width .1s linear;
+    border-radius: 4px;
+  }
+
+  #plateArea {
+    flex: 1 1 auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px 12px;
+    min-height: 90px;
+  }
+  .plate {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    min-width: 200px;
+    max-width: 100%;
+    padding: 8px 14px;
+    background: radial-gradient(circle, #FFF5E1, #E8D5A8);
+    border: 4px solid var(--dark);
+    border-radius: 999px;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), 0 4px 0 rgba(0,0,0,.25);
+    position: relative;
+  }
+  .plate:empty::before {
+    content: '🍽️ Assiette vide';
+    color: #8a7355; font-size: 12px; font-style: italic;
+  }
+  .plate-emoji {
+    font-size: 22px;
+    animation: platePop .2s ease-out;
+  }
+  @keyframes platePop {
+    from { transform: scale(0); }
+    to   { transform: scale(1); }
+  }
+  .plate-label {
+    font-size: 10px; letter-spacing: 2px; font-weight: bold;
+    color: var(--dark); opacity: .7;
+    margin-top: 6px;
+  }
+
+  #ingredients {
+    flex: 0 0 auto;
+    padding: 8px 10px 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    background: rgba(26,20,16,.85);
+    backdrop-filter: blur(8px);
+    border-top: 3px solid var(--dark);
+  }
+  .ingredients-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .ing-btn {
+    font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 4px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(180deg, #FFF5E1, #E8D5A8);
+    color: var(--dark);
+    cursor: pointer;
+    box-shadow: 0 4px 0 #8a7355, 0 4px 10px rgba(0,0,0,.3);
+    transition: transform .06s;
+    min-height: 60px;
+  }
+  .ing-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a7355; }
+  .ing-btn:disabled { opacity: .4; }
+  .ing-emoji { font-size: 26px; line-height: 1; }
+  .ing-name { font-size: 9px; font-weight: 900; letter-spacing: 1px; margin-top: 3px; }
+
+  #message {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 26px; font-weight: 900;
+    padding: 12px 24px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+    transition: opacity .2s;
+    text-shadow: 2px 2px 0 var(--dark);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  #message.show { animation: msgPop .8s ease-out forwards; }
+  @keyframes msgPop {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+    20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    70%  { opacity: 1; transform: translate(-50%, -70%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -90%) scale(1); }
+  }
+  #message.good { color: #6BCB77; }
+  #message.bad  { color: #FF5C5C; }
+  #message.gold { color: var(--gold); }
+
+  .overlay {
+    position: absolute; inset: 0;
+    background: rgba(26,20,16,.9);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 40;
+    animation: fadeIn .3s;
+    overflow-y: auto;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .overlay.hidden { display: none; }
+
+  .ov-title { font-size: 32px; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px; }
+  .ov-title.win { color: #6BCB77; text-shadow: 2px 2px 0 var(--dark); }
+  .ov-title.lose { color: #FF5C5C; text-shadow: 2px 2px 0 var(--dark); }
+  .ov-sub { font-size: 14px; color: var(--cream); margin-bottom: 20px; }
+
+  .ov-stats {
+    background: rgba(255,255,255,.08);
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    padding: 14px 20px; margin-bottom: 20px;
+    display: flex; flex-direction: column; gap: 6px;
+    min-width: 240px;
+  }
+  .ov-stat { display: flex; justify-content: space-between; font-size: 14px; }
+  .ov-stat .label { opacity: .7; }
+  .ov-stat .value { font-weight: 900; color: var(--gold); }
+
+  .ov-quote {
+    font-style: italic; font-size: 13px; opacity: .8;
+    margin-bottom: 20px; max-width: 280px;
+    color: var(--cream);
+  }
+
+  .ov-emoji { font-size: 64px; margin-bottom: 12px; }
+
+  @keyframes screenShake {
+    0%,100% { transform: translate(0,0); }
+    20%     { transform: translate(-4px, 2px); }
+    40%     { transform: translate(4px, -2px); }
+    60%     { transform: translate(-3px, -3px); }
+    80%     { transform: translate(3px, 3px); }
+  }
+  .shake { animation: screenShake .3s; }
+
+  .fly-dish {
+    position: absolute; font-size: 40px;
+    pointer-events: none; z-index: 25;
+    transition: all .45s cubic-bezier(.3, -0.5, .4, 1.5);
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #9dff3c; color: #0d1407; padding: 10px 20px; border-radius: 999px;
+    font-weight: bold; font-size: 13px; z-index: 100; pointer-events: none;
+    animation: toastIn .25s, toastOut .3s 1.4s forwards;
+    max-width: 90vw; text-align: center;
+    font-family: 'Trebuchet MS', sans-serif;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } }
+  @keyframes toastOut { to { opacity: 0; transform: translate(-50%, 14px); } }
+
+  /* ============ LEADERBOARD (activé au Jour 3) ============ */
+  .lb-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; margin-bottom: 6px;
+    background: rgba(255,255,255,.05);
+    border-radius: 10px;
+    border-left: 4px solid transparent;
+  }
+  .lb-row.me { border-left-color: #FFD700; background: rgba(255,215,0,.12); }
+  .lb-rank { font-size: 15px; font-weight: 900; min-width: 32px; text-align: center; color: #FFD700; }
+  .lb-rank.top1 { color: #FFD700; font-size: 18px; }
+  .lb-rank.top2 { color: #C0C0C0; font-size: 17px; }
+  .lb-rank.top3 { color: #CD7F32; font-size: 16px; }
+  .lb-avatar { font-size: 22px; }
+  .lb-info { flex: 1; min-width: 0; }
+  .lb-name { font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-meta { font-size: 10px; color: rgba(255,255,255,.6); }
+  .lb-score { font-size: 14px; font-weight: 900; color: #FFD700; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sky-sun"></div>
+  <div class="skyline" id="skyline"></div>
+
+  <!-- ============ TITLE SCREEN ============ -->
+  <div id="titleScreen">
+    <div class="title-emoji-row">🍚🐟🌶️🧅🍅</div>
+    <div class="title-logo">GARBA RUSH</div>
+    <div class="title-sub">Le Maquis d'Abidjan</div>
+    <div class="title-flag">
+      <div class="f-orange"></div>
+      <div class="f-white"></div>
+      <div class="f-green"></div>
+    </div>
+    <div class="title-tag">Sers le meilleur garba de la ville !</div>
+    <button id="btnStart" class="btn-big">▶ Jouer</button>
+    <div class="title-best" id="titleBest">Meilleur score : 0 FCFA</div>
+
+    <!-- 🆕 Badge Early Player (caché par défaut, affiché si actif) -->
+    <div id="earlyPlayerBadge" class="title-best" style="background: linear-gradient(135deg, #FFD700, #FFA500); color: #1a1410; font-weight: 900; display: none; margin-top: 6px; box-shadow: 0 0 20px rgba(255,215,0,.6);">
+      🏅 Badge Early Player actif
+    </div>
+
+    <!-- 🆕 Countdown token -->
+    <div id="tokenCountdown" class="title-best" style="background: linear-gradient(135deg, #FFD700, #FF8200); color: #1a1410; font-weight: 900; margin-top: 6px; border: 2px solid #1a1410;">
+      🪙 Token GARBA bientôt
+    </div>
+
+    <!-- 🆕 Bouton Classement (caché tant que Supabase n'est pas configuré) -->
+    <button id="btnLeaderboard" class="btn-big" style="background: linear-gradient(180deg, #FFD700, #009E60); color: #fff; margin-top: 12px; display: none;">
+      🏆 Classement mondial
+    </button>
+
+    <div class="title-credit">🇨🇮 Fait à Abidjan</div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="gameScreen" class="hidden">
+    <div id="hud">
+      <div class="hud-box" id="hudQuartier">
+        <div class="hud-label">QUARTIER</div>
+        <div class="hud-value" id="hudQuartierVal">Yopougon</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-value small" id="hudScore">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">COMBO</div>
+        <div class="hud-value small" id="hudCombo">x1</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">CLIENTS</div>
+        <div class="hud-value small" id="hudClients">0/8</div>
+      </div>
+    </div>
+
+    <div id="customerArea">
+      <div class="customer-wrap" id="customerWrap">
+        <div class="cust-avatar" id="custAvatar">😀</div>
+        <div class="cust-name" id="custName">Yaya</div>
+        <div class="cust-quote" id="custQuote">« C'est comment ? »</div>
+        <div class="order-bubble" id="orderBubble"></div>
+        <div class="patience-wrap">
+          <div id="patienceBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="plateArea">
+      <div class="plate" id="plate"></div>
+      <div class="plate-label">TON PLAT</div>
+    </div>
+
+    <div id="ingredients">
+      <div class="ingredients-grid" id="ingredientsGrid"></div>
+    </div>
+
+    <div id="message"></div>
+  </div>
+
+  <!-- ============ LEVEL COMPLETE OVERLAY ============ -->
+  <div id="levelOverlay" class="overlay hidden">
+    <div class="ov-emoji">🎉</div>
+    <div class="ov-title win" id="ovLevelTitle">QUARTIER CONQUIS !</div>
+    <div class="ov-sub" id="ovLevelSub">Tu as conquis Yopougon</div>
+    <div class="ov-stats">
+      <div class="ov-stat"><span class="label">Score quartier</span><span class="value" id="ovLevelScore">0 FCFA</span></div>
+      <div class="ov-stat"><span class="label">Clients servis</span><span class="value" id="ovLevelClients">0</span></div>
+      <div class="ov-stat"><span class="label">Meilleur combo</span><span class="value" id="ovLevelCombo">x1</span></div>
+    </div>
+    <div class="ov-quote" id="ovLevelQuote"></div>
+    <button id="btnNextLevel" class="btn-big">Quartier suivant →</button>
+
+    <!-- 🆕 Partager le score -->
+    <button id="btnShareScoreLevel" class="btn-big" style="background: linear-gradient(180deg, #009E60, #006B40); color: #fff; margin-top: 12px; font-size: 16px; padding: 14px 32px;">
+      📤 Partager mon score
+    </button>
+  </div>
+
+  <!-- ============ GAME OVER OVERLAY ============ -->
+  <div id="gameOverOverlay" class="overlay hidden">
+    <div class="ov-emoji">💀</div>
+    <div class="ov-title lose">C'EST GÂTÉ !</div>
+    <div class="ov-sub" id="ovGameOverSub">Les clients ont fui ton maquis...</div>
+    <div class="ov-stats">
+      <div class="ov-stat"><span class="label">Score final</span><span class="value" id="ovFinalScore">0 FCFA</span></div>
+      <div class="ov-stat"><span class="label">Quartier atteint</span><span class="value" id="ovFinalQuartier">Yopougon</span></div>
+      <div class="ov-stat"><span class="label">Clients servis</span><span class="value" id="ovFinalClients">0</span></div>
+    </div>
+    <div class="ov-quote" id="ovGameOverQuote"></div>
+    <button id="btnRetry" class="btn-big">↻ Rejouer</button>
+
+    <!-- 🆕 Partager le score -->
+    <button id="btnShareScoreOver" class="btn-big" style="background: linear-gradient(180deg, #009E60, #006B40); color: #fff; margin-top: 12px; font-size: 16px; padding: 14px 32px;">
+      📤 Partager mon score
+    </button>
+  </div>
+
+  <!-- ============ LEADERBOARD OVERLAY (activé au Jour 3) ============ -->
+  <div id="leaderboardOverlay" class="overlay hidden" style="background: rgba(0,0,0,.95);">
+    <div class="ov-emoji">🏆</div>
+    <div class="ov-title win">CLASSEMENT MONDIAL</div>
+    <div class="ov-sub">Top 50 joueurs GARBA RUSH</div>
+    <div id="leaderboardList" style="width: 100%; max-width: 380px; max-height: 55vh; overflow-y: auto; background: rgba(255,255,255,.05); border-radius: 12px; padding: 10px; border: 2px solid rgba(255,255,255,.15); margin-bottom: 12px;">
+      <div style="color: #fff; opacity: .6; padding: 20px; text-align: center;">Chargement...</div>
+    </div>
+    <button id="btnCloseLeaderboard" class="btn-big" style="font-size: 16px; padding: 14px 32px;">← Retour</button>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   GARBA RUSH — Le Maquis d'Abidjan
+   Version Phase 0 (Jour 1) : Early Player + Countdown + Share
+   ================================================================ */
+
+/* ---------- DATA ---------- */
+const INGREDIENTS = {
+  attieke: { name: 'Attiéké', emoji: '🍚', color: '#F5E6C8' },
+  thon:    { name: 'Thon',    emoji: '🐟', color: '#D4A574' },
+  piment:  { name: 'Piment',  emoji: '🌶️', color: '#E63946' },
+  oignon:  { name: 'Oignon',  emoji: '🧅', color: '#C8A2C8' },
+  tomate:  { name: 'Tomate',  emoji: '🍅', color: '#FF5C5C' },
+  chou:    { name: 'Chou',    emoji: '🥬', color: '#6BCB77' },
+};
+const ING_ORDER = ['attieke', 'thon', 'piment', 'oignon', 'tomate', 'chou'];
+
+const QUARTIERS = [
+  { name: 'Yopougon',    patience: 9.0, basePrice: 500,  needs: 6,  difficulty: 1 },
+  { name: 'Adjamé',      patience: 7.5, basePrice: 700,  needs: 7,  difficulty: 2 },
+  { name: 'Treichville', patience: 6.0, basePrice: 900,  needs: 8,  difficulty: 3 },
+  { name: 'Cocody',      patience: 5.0, basePrice: 1200, needs: 9,  difficulty: 4 },
+  { name: 'Plateau',     patience: 4.0, basePrice: 1500, needs: 10, difficulty: 5 },
+];
+
+const CUSTOMER_NAMES = [
+  'Yaya', 'Fofana', 'Awa', 'Ibrahim', 'Mariam', 'Moussa', 'Kouassi',
+  'Adama', 'Fatou', 'Soro', 'Yao', 'Aya', 'Bakary', 'Cissé', 'Diarra',
+  'Koffi', 'Bintou', 'Sekou', 'Rokia', 'Toure'
+];
+
+const AVATARS = ['😀','😎','🤓','😊','😇','🥸','🤠','😺','🧑‍🦱','👩🏾','🧔🏿','👨🏿','👩🏿','🧓🏿','👦🏿','👧🏿'];
+
+const QUOTES = [
+  '« C\'est comment ? »',
+  '« Mon gars, sers-moi vite ! »',
+  '« J\'ai la dalle ! »',
+  '« Grouille-toi ! »',
+  '« Ça va aller hein »',
+  '« Un garba bien chaud ! »',
+  '« Doucement mais sûrement »',
+  '« C\'est ça le pays ! »',
+  '« Enjaillé mon frère »',
+  '« Sers-moi double thon ! »',
+  '« Y a rien, vas-y ! »',
+  '« Maââ kô, j\'attends ! »',
+];
+
+const QUARTIER_QUOTES = [
+  '« Yopougon, c\'est la base ! On continue ! »',
+  '« Adjamé, ça bouge ! Direction Treichville ! »',
+  '« Treichville, c\'est chaud ! Cap sur Cocody ! »',
+  '« Cocody, les gens sont exigeants ! En route pour le Plateau ! »',
+  '« Le Plateau... tu es devenu une légende ! »',
+];
+
+const QUARTIER_QUOTES_END = [
+  '« Les clients du Plateau ne rigolent pas... »',
+  '« Même les patrons de Cocody sont partis ! »',
+  '« Treichville t\'a eu ! Retente ta chance ! »',
+  '« Adjamé, c\'est pas pour les amateurs ! »',
+  '« Yopougon t\'a mis à l\'épreuve ! »',
+];
+
+/* ---------- STATE ---------- */
+const state = {
+  screen: 'title',
+  quartierIdx: 0,
+  score: 0,
+  quartierScore: 0,
+  combo: 0,
+  bestCombo: 0,
+  quartierBestCombo: 0,
+  clientsServed: 0,
+  clientsInRowLost: 0,
+  currentCustomer: null,
+  plate: {},
+  patienceRaf: null,
+  patienceEndAt: 0,
+  patienceTotal: 0,
+  running: false,
+  totalServed: 0,
+  totalScore: 0,
+  bestScore: 0,
+};
+
+/* ---------- DOM ---------- */
+const $ = id => document.getElementById(id);
+const titleScreen      = $('titleScreen');
+const gameScreen       = $('gameScreen');
+const levelOverlay     = $('levelOverlay');
+const gameOverOverlay  = $('gameOverOverlay');
+const customerWrap     = $('customerWrap');
+const custAvatar       = $('custAvatar');
+const custName         = $('custName');
+const custQuote        = $('custQuote');
+const orderBubble      = $('orderBubble');
+const patienceBar      = $('patienceBar');
+const plateEl          = $('plate');
+const ingredientsGrid  = $('ingredientsGrid');
+const messageEl        = $('message');
+
+/* ---------- UTILS ---------- */
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function showMessage(text, cls = 'good') {
+  messageEl.textContent = text;
+  messageEl.className = '';
+  void messageEl.offsetWidth;
+  messageEl.classList.add('show', cls);
+}
+
+function vibrate(ms) {
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+function toast(msg, duration = 2000) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), duration);
+}
+
+/* ---------- AUDIO ---------- */
+let audioCtx = null;
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) {}
+}
+function beep(freq, duration, type = 'sine', volume = 0.15) {
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+function sfxTap()    { beep(520, 0.08, 'triangle', 0.12); }
+function sfxGood()   { beep(880, 0.12, 'sine', 0.18); setTimeout(() => beep(1320, 0.12), 80); }
+function sfxPerfect(){ beep(660, 0.1); setTimeout(() => beep(880, 0.1), 60); setTimeout(() => beep(1320, 0.15), 120); }
+function sfxError()  { beep(180, 0.2, 'sawtooth', 0.2); }
+function sfxWin()    { beep(523, 0.12); setTimeout(() => beep(659, 0.12), 100); setTimeout(() => beep(784, 0.12), 200); setTimeout(() => beep(1047, 0.25), 300); }
+function sfxLose()   { beep(392, 0.25, 'sawtooth', 0.2); setTimeout(() => beep(261, 0.4, 'sawtooth', 0.2), 250); }
+
+/* ================================================================
+   PHASE 0 — TELEGRAM + EARLY PLAYER + COUNTDOWN
+   ================================================================ */
+
+function initTelegram() {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.ready) {
+      tg.ready();
+      if (tg.expand) tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#1a1410');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#1a1410');
+    }
+  } catch (e) { /* hors Telegram — pas grave */ }
+}
+
+function getTelegramUser() {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      return tg.initDataUnsafe.user;
+    }
+  } catch (e) {}
+  return { id: 0, first_name: 'Anonyme', username: 'anon' };
+}
+
+function isEarlyPlayer() {
+  try { return localStorage.getItem('garbaEarlyPlayer') === '1'; }
+  catch (e) { return false; }
+}
+
+function grantEarlyPlayer() {
+  if (isEarlyPlayer()) return false;
+  try {
+    localStorage.setItem('garbaEarlyPlayer', '1');
+    localStorage.setItem('garbaEarlyPlayerDate', new Date().toISOString());
+    return true;
+  } catch (e) { return false; }
+}
+
+function checkEarlyPlayerOnLoad() {
+  try {
+    const deadline = new Date(window.GARBA_CONFIG.EARLY_PLAYER_DEADLINE).getTime();
+    const now = Date.now();
+    if (now < deadline && !isEarlyPlayer()) {
+      if (grantEarlyPlayer()) {
+        updateEarlyPlayerBadge();
+        setTimeout(() => {
+          toast('🏅 Badge Early Player débloqué ! Tu l\'auras à vie.', 3500);
+        }, 900);
+      }
+    }
+    updateEarlyPlayerBadge();
+  } catch (e) { console.warn('EarlyPlayer:', e); }
+}
+
+function updateEarlyPlayerBadge() {
+  const el = $('earlyPlayerBadge');
+  if (!el) return;
+  el.style.display = isEarlyPlayer() ? 'inline-block' : 'none';
+}
+
+function daysUntilLaunch() {
+  try {
+    const launch = new Date(window.GARBA_CONFIG.TOKEN_LAUNCH_DATE).getTime();
+    return Math.max(0, Math.floor((launch - Date.now()) / 86400000));
+  } catch (e) { return 0; }
+}
+
+function renderCountdown() {
+  const el = $('tokenCountdown');
+  if (!el) return;
+  try {
+    const launch = new Date(window.GARBA_CONFIG.TOKEN_LAUNCH_DATE).getTime();
+    const diff = launch - Date.now();
+    const tokenName = window.GARBA_CONFIG.TOKEN_NAME;
+    if (diff <= 0) {
+      el.textContent = `🪙 Token ${tokenName} LIVE !`;
+    } else if (diff < 3600000) {
+      const mins = Math.floor(diff / 60000);
+      el.textContent = `🪙 Token ${tokenName} dans ${mins} min`;
+    } else if (diff < 86400000) {
+      const hours = Math.floor(diff / 3600000);
+      el.textContent = `🪙 Token ${tokenName} dans ${hours} h`;
+    } else {
+      const days = Math.floor(diff / 86400000);
+      el.textContent = `🪙 Token ${tokenName} dans ${days} jour${days > 1 ? 's' : ''}`;
+    }
+  } catch (e) {
+    el.textContent = `🪙 Token ${window.GARBA_CONFIG.TOKEN_NAME} bientôt`;
+  }
+}
+
+function shareScore() {
+  const q = QUARTIERS[state.quartierIdx] || { name: 'Yopougon' };
+  const score = state.totalScore || 0;
+  const text =
+    `🍚 Je viens de faire ${score.toLocaleString('fr-FR')} FCFA au GARBA RUSH !\n` +
+    `📍 Quartier atteint : ${q.name}\n` +
+    `👥 Clients servis : ${state.totalServed}\n` +
+    `🏆 Combo max : x${getComboMultiplierFor(state.bestCombo).toFixed(1).replace('.0', '')}\n` +
+    `\n🎮 Joue aussi : ${window.location.href}\n` +
+    `🪙 Token ${window.GARBA_CONFIG.TOKEN_NAME} bientôt — ${window.GARBA_CONFIG.TELEGRAM_CHANNEL}`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'GARBA RUSH', text, url: window.location.href })
+      .catch(() => copyToClipboard(text));
+  } else {
+    copyToClipboard(text);
+  }
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('📋 Score copié ! Colle-le dans le canal Telegram 🎉', 2500))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('📋 Score copié !', 2000);
+  } catch (e) {
+    toast('Impossible de copier 😕', 2000);
+  }
+}
+
+/* ================================================================
+   SUPABASE — activé au Jour 3 quand les clés seront remplies
+   ================================================================ */
+
+function isSupabaseConfigured() {
+  return !!(window.SUPABASE_URL && window.SUPABASE_KEY);
+}
+
+async function submitScore(payload) {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const user = getTelegramUser();
+    const res = await fetch(`${window.SUPABASE_URL}/rest/v1/leaderboard`, {
+      method: 'POST',
+      headers: {
+        'apikey': window.SUPABASE_KEY,
+        'Authorization': `Bearer ${window.SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal',
+      },
+      body: JSON.stringify({
+        telegram_id: user.id,
+        username: user.username || null,
+        first_name: user.first_name || 'Anonyme',
+        quartier_reached: payload.quartier || 'Yopougon',
+        total_score: Math.max(0, Math.min(9999999, Math.round(payload.score))),
+        clients_served: Math.round(payload.clients || 0),
+        best_combo: Math.round(payload.bestCombo || 0),
+        early_player: isEarlyPlayer(),
+      }),
+    });
+    return res.ok;
+  } catch (e) {
+    console.warn('submitScore:', e);
+    return false;
+  }
+}
+
+async function fetchLeaderboard() {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const res = await fetch(
+      `${window.SUPABASE_URL}/rest/v1/leaderboard?select=*&order=total_score.desc,created_at.desc&limit=50`,
+      {
+        headers: {
+          'apikey': window.SUPABASE_KEY,
+          'Authorization': `Bearer ${window.SUPABASE_KEY}`,
+        },
+      }
+    );
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (e) {
+    console.warn('fetchLeaderboard:', e);
+    return [];
+  }
+}
+
+async function submitFinalScore() {
+  const q = QUARTIERS[state.quartierIdx];
+  await submitScore({
+    quartier: q ? q.name : 'Yopougon',
+    score: state.totalScore || 0,
+    clients: state.totalServed || 0,
+    bestCombo: state.bestCombo || 0,
+  });
+}
+
+function renderLeaderboard(rows) {
+  const list = $('leaderboardList');
+  if (!list) return;
+  if (!rows || rows.length === 0) {
+    list.innerHTML = '<div style="color:#fff;opacity:.6;padding:20px;text-align:center;">Aucun score enregistré.<br>Sois le premier !</div>';
+    return;
+  }
+  const meId = getTelegramUser().id;
+  list.innerHTML = rows.map((r, i) => {
+    const rank = i + 1;
+    const rankCls = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+    const isMe = meId && r.telegram_id === meId;
+    const avatar = pickAvatarFromName(r.first_name || r.username || 'Anonyme');
+    const meta = `${r.quartier_reached || '?'} · ${r.clients_served || 0} clients` + (r.early_player ? ' · 🏅' : '');
+    return `
+      <div class="lb-row${isMe ? ' me' : ''}">
+        <div class="lb-rank ${rankCls}">${medal}</div>
+        <div class="lb-avatar">${avatar}</div>
+        <div class="lb-info">
+          <div class="lb-name">${escapeHtml(r.first_name || r.username || 'Anonyme')}${isMe ? ' (toi)' : ''}</div>
+          <div class="lb-meta">${escapeHtml(meta)}</div>
+        </div>
+        <div class="lb-score">${formatScore(r.total_score)} F</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function pickAvatarFromName(name) {
+  const avatars = ['😀','😎','🤓','😊','🥸','🤠','😺','🧑‍🦱','👩🏾','🧔🏿','👨🏿','👩🏿','🧓🏿','👦🏿','👧🏿'];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) & 0xffff;
+  return avatars[hash % avatars.length];
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function formatScore(n) {
+  return Number(n || 0).toLocaleString('fr-FR');
+}
+
+async function openLeaderboard() {
+  const ov = $('leaderboardOverlay');
+  if (!ov) return;
+  ov.classList.remove('hidden');
+  const list = $('leaderboardList');
+  if (list) list.innerHTML = '<div style="color:#fff;opacity:.6;padding:20px;text-align:center;">Chargement...</div>';
+  const rows = await fetchLeaderboard();
+  renderLeaderboard(rows);
+}
+
+function activateLeaderboardIfReady() {
+  if (!isSupabaseConfigured()) return;
+  const btn = $('btnLeaderboard');
+  if (btn) btn.style.display = 'inline-block';
+  if (btn) btn.addEventListener('click', openLeaderboard);
+  const close = $('btnCloseLeaderboard');
+  if (close) close.addEventListener('click', () => $('leaderboardOverlay').classList.add('hidden'));
+}
+
+/* ================================================================
+   GAMEPLAY
+   ================================================================ */
+
+(function buildSkyline() {
+  const skyline = $('skyline');
+  const heights = [40, 70, 55, 90, 65, 80, 45, 75, 60, 85, 50, 70, 40];
+  heights.forEach(h => {
+    const d = document.createElement('div');
+    d.style.height = h + 'px';
+    skyline.appendChild(d);
+  });
+})();
+
+function buildIngredients() {
+  ingredientsGrid.innerHTML = '';
+  ING_ORDER.forEach(ing => {
+    const def = INGREDIENTS[ing];
+    const btn = document.createElement('button');
+    btn.className = 'ing-btn';
+    btn.dataset.ing = ing;
+    btn.innerHTML = `<span class="ing-emoji">${def.emoji}</span><span class="ing-name">${def.name.toUpperCase()}</span>`;
+    btn.addEventListener('click', () => tapIngredient(ing));
+    ingredientsGrid.appendChild(btn);
+  });
+}
+buildIngredients();
+
+function generateOrder(difficulty) {
+  const order = { attieke: 1, thon: 1, piment: 1, oignon: 1, tomate: 1 };
+  if (difficulty >= 2 && Math.random() < 0.3) order.piment = 0;
+  if (difficulty >= 2 && Math.random() < 0.4) order.thon = 2;
+  if (difficulty >= 3 && Math.random() < 0.3) order.chou = 1;
+  if (difficulty >= 4 && Math.random() < 0.3) order.piment = 2;
+  if (difficulty >= 5 && Math.random() < 0.4) order.oignon = 2;
+  Object.keys(order).forEach(k => { if (order[k] === 0) delete order[k]; });
+  return order;
+}
+
+$('btnStart').addEventListener('click', () => {
+  initAudio();
+  startGame();
+});
+
+$('btnRetry').addEventListener('click', () => { startGame(); });
+
+$('btnNextLevel').addEventListener('click', () => {
+  state.quartierIdx++;
+  if (state.quartierIdx >= QUARTIERS.length) {
+    showFinalVictory();
+    return;
+  }
+  startQuartier();
+});
+
+$('btnShareScoreLevel').addEventListener('click', shareScore);
+$('btnShareScoreOver').addEventListener('click', shareScore);
+
+function startGame() {
+  state.quartierIdx = 0;
+  state.totalScore = 0;
+  state.totalServed = 0;
+  state.bestCombo = 0;
+  state.quartierBestCombo = 0;
+  titleScreen.classList.add('hidden');
+  levelOverlay.classList.add('hidden');
+  gameOverOverlay.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  startQuartier();
+}
+
+function startQuartier() {
+  const q = QUARTIERS[state.quartierIdx];
+  state.quartierScore = 0;
+  state.score = 0;
+  state.combo = 0;
+  state.clientsServed = 0;
+  state.clientsInRowLost = 0;
+  state.currentCustomer = null;
+  state.plate = {};
+  state.running = true;
+  state.quartierBestCombo = 0;
+  updateHUD();
+  spawnCustomer();
+}
+
+function updateHUD() {
+  const q = QUARTIERS[state.quartierIdx];
+  $('hudQuartierVal').textContent = q.name;
+  $('hudScore').textContent = state.quartierScore + ' F';
+  $('hudCombo').textContent = 'x' + getComboMultiplier().toFixed(1).replace('.0', '');
+  $('hudClients').textContent = state.clientsServed + '/' + q.needs;
+}
+
+function getComboMultiplier() {
+  if (state.combo >= 8) return 3.0;
+  if (state.combo >= 5) return 2.0;
+  if (state.combo >= 3) return 1.5;
+  return 1.0;
+}
+
+function getComboMultiplierFor(combo) {
+  if (combo >= 8) return 3.0;
+  if (combo >= 5) return 2.0;
+  if (combo >= 3) return 1.5;
+  return 1.0;
+}
+
+function spawnCustomer() {
+  if (!state.running) return;
+  const q = QUARTIERS[state.quartierIdx];
+  state.plate = {};
+  Object.keys(INGREDIENTS).forEach(k => state.plate[k] = 0);
+  updatePlateUI();
+  updateOrderUI();
+  const order = generateOrder(q.difficulty);
+  const name = rand(CUSTOMER_NAMES);
+  const avatar = rand(AVATARS);
+  const quote = rand(QUOTES);
+  state.currentCustomer = {
+    name, avatar, quote, order,
+    patienceTotal: q.patience,
+    startTime: Date.now(),
+  };
+  customerWrap.classList.remove('leave');
+  customerWrap.classList.remove('enter');
+  void customerWrap.offsetWidth;
+  customerWrap.classList.add('enter');
+  custAvatar.textContent = avatar;
+  custAvatar.classList.remove('angry');
+  custName.textContent = name;
+  custQuote.textContent = quote;
+  renderOrderBubble();
+  state.patienceTotal = q.patience * 1000;
+  state.patienceEndAt = Date.now() + state.patienceTotal;
+  patienceBar.style.width = '100%';
+  tickPatience();
+}
+
+function tickPatience() {
+  if (!state.running || !state.currentCustomer) return;
+  const now = Date.now();
+  const remaining = state.patienceEndAt - now;
+  if (remaining <= 0) {
+    patienceBar.style.width = '0%';
+    customerLeft();
+    return;
+  }
+  const pct = Math.max(0, (remaining / state.patienceTotal) * 100);
+  patienceBar.style.width = pct + '%';
+  requestAnimationFrame(tickPatience);
+}
+
+function renderOrderBubble() {
+  if (!state.currentCustomer) return;
+  const order = state.currentCustomer.order;
+  orderBubble.innerHTML = '';
+  Object.keys(order).forEach(ing => {
+    const def = INGREDIENTS[ing];
+    const count = order[ing];
+    const done = state.plate[ing] >= count;
+    const item = document.createElement('div');
+    item.className = 'order-item' + (done ? ' done' : '');
+    item.dataset.ing = ing;
+    item.innerHTML = `<span>${def.emoji}</span>` + (count > 1 ? `<span class="count">x${count}</span>` : '');
+    orderBubble.appendChild(item);
+  });
+}
+
+function updateOrderUI() {
+  if (!state.currentCustomer) return;
+  const order = state.currentCustomer.order;
+  document.querySelectorAll('.order-item').forEach(el => {
+    const ing = el.dataset.ing;
+    const done = state.plate[ing] >= order[ing];
+    el.classList.toggle('done', done);
+  });
+}
+
+function updatePlateUI() {
+  plateEl.innerHTML = '';
+  ING_ORDER.forEach(ing => {
+    const count = state.plate[ing] || 0;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'plate-emoji';
+      el.textContent = INGREDIENTS[ing].emoji;
+      plateEl.appendChild(el);
+    }
+  });
+}
+
+function tapIngredient(ing) {
+  if (!state.running || !state.currentCustomer) return;
+  const order = state.currentCustomer.order;
+  const plateCount = state.plate[ing] || 0;
+  const needed = order[ing] || 0;
+  if (plateCount < needed) {
+    state.plate[ing] = plateCount + 1;
+    sfxTap();
+    vibrate(8);
+    updatePlateUI();
+    updateOrderUI();
+    checkComplete();
+  } else {
+    sfxError();
+    vibrate([15, 30, 15]);
+    shakeScreen();
+    custAvatar.classList.add('angry');
+    setTimeout(() => custAvatar.classList.remove('angry'), 400);
+    state.combo = 0;
+    showMessage('Trop !', 'bad');
+    updateHUD();
+    state.patienceEndAt -= 400;
+  }
+}
+
+function checkComplete() {
+  const order = state.currentCustomer.order;
+  for (const ing in order) {
+    if ((state.plate[ing] || 0) !== order[ing]) return;
+  }
+  setTimeout(() => serveCustomer(), 180);
+}
+
+function serveCustomer() {
+  if (!state.currentCustomer || !state.running) return;
+  const now = Date.now();
+  const remaining = state.patienceEndAt - now;
+  const patiencePct = Math.max(0, remaining / state.patienceTotal);
+  const q = QUARTIERS[state.quartierIdx];
+  const basePrice = q.basePrice;
+  let speedBonus = 0;
+  if (patiencePct > 0.6) speedBonus = basePrice * 0.5;
+  else if (patiencePct > 0.3) speedBonus = basePrice * 0.25;
+  else if (patiencePct > 0.1) speedBonus = basePrice * 0.1;
+  state.combo++;
+  if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+  if (state.combo > state.quartierBestCombo) state.quartierBestCombo = state.combo;
+  const mult = getComboMultiplier();
+  const total = Math.round((basePrice + speedBonus) * mult);
+  state.quartierScore += total;
+  state.score = state.quartierScore;
+  state.totalScore += total;
+  state.clientsServed++;
+  state.totalServed++;
+  state.clientsInRowLost = 0;
+  const perfect = patiencePct > 0.6 && mult >= 1.5;
+  if (perfect) {
+    sfxPerfect();
+    showMessage('ENJAILÉ ! +' + total + ' F', 'gold');
+  } else if (mult >= 2) {
+    sfxGood();
+    showMessage('COMBO x' + mult.toFixed(1) + ' ! +' + total + ' F', 'gold');
+  } else {
+    sfxGood();
+    showMessage('+' + total + ' F', 'good');
+  }
+  vibrate([10, 30, 10]);
+  customerWrap.classList.remove('enter');
+  customerWrap.classList.add('leave');
+  flyDishToCustomer();
+  updateHUD();
+  setTimeout(() => {
+    if (!state.running) return;
+    if (state.clientsServed >= QUARTIERS[state.quartierIdx].needs) {
+      levelComplete();
+    } else {
+      spawnCustomer();
+    }
+  }, 550);
+}
+
+function customerLeft() {
+  if (!state.currentCustomer) return;
+  sfxLose();
+  vibrate([40, 60, 40]);
+  custAvatar.classList.add('angry');
+  showMessage('C\'est gâté ! 💀', 'bad');
+  shakeScreen();
+  state.combo = 0;
+  state.clientsInRowLost++;
+  customerWrap.classList.remove('enter');
+  customerWrap.classList.add('leave');
+  updateHUD();
+  if (state.clientsInRowLost >= 3) {
+    setTimeout(() => gameOver(), 700);
+    return;
+  }
+  setTimeout(() => {
+    if (!state.running) return;
+    spawnCustomer();
+  }, 700);
+}
+
+function flyDishToCustomer() {
+  const plateRect = plateEl.getBoundingClientRect();
+  const custRect = custAvatar.getBoundingClientRect();
+  const appRect = $('app').getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'fly-dish';
+  fly.textContent = '🍽️';
+  fly.style.left = (plateRect.left - appRect.left + plateRect.width/2) + 'px';
+  fly.style.top = (plateRect.top - appRect.top + plateRect.height/2) + 'px';
+  fly.style.transform = 'translate(-50%, -50%) scale(1)';
+  $('app').appendChild(fly);
+  requestAnimationFrame(() => {
+    fly.style.left = (custRect.left - appRect.left + custRect.width/2) + 'px';
+    fly.style.top = (custRect.top - appRect.top + custRect.height/2) + 'px';
+    fly.style.transform = 'translate(-50%, -50%) scale(0.3) rotate(360deg)';
+    fly.style.opacity = '0';
+  });
+  setTimeout(() => fly.remove(), 500);
+}
+
+function shakeScreen() {
+  const app = $('app');
+  app.classList.add('shake');
+  setTimeout(() => app.classList.remove('shake'), 320);
+}
+
+function levelComplete() {
+  state.running = false;
+  const q = QUARTIERS[state.quartierIdx];
+  sfxWin();
+  vibrate([20, 40, 20, 40, 100]);
+  const isLast = state.quartierIdx >= QUARTIERS.length - 1;
+  $('ovLevelTitle').textContent = isLast ? 'TU AS CONQUIS ABIDJAN !' : 'QUARTIER CONQUIS !';
+  $('ovLevelSub').textContent = isLast ? 'Tu es devenu une légende du garba !' : `Tu as conquis ${q.name}`;
+  $('ovLevelScore').textContent = state.quartierScore + ' FCFA';
+  $('ovLevelClients').textContent = state.clientsServed;
+  $('ovLevelCombo').textContent = 'x' + getComboMultiplierFor(state.quartierBestCombo).toFixed(1).replace('.0', '');
+  $('ovLevelQuote').textContent = QUARTIER_QUOTES[state.quartierIdx];
+  $('btnNextLevel').textContent = isLast ? '🏆 Voir ton destin' : 'Quartier suivant →';
+  levelOverlay.classList.remove('hidden');
+}
+
+function showFinalVictory() {
+  levelOverlay.classList.add('hidden');
+  gameScreen.classList.add('hidden');
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.style.zIndex = 50;
+  ov.innerHTML = `
+    <div class="ov-emoji">🏆</div>
+    <div class="ov-title win">LÉGENDE DU GARBA</div>
+    <div class="ov-sub">Tu as conquis tous les quartiers d'Abidjan !</div>
+    <div class="ov-stats">
+      <div class="ov-stat"><span class="label">Score total</span><span class="value">${state.totalScore} FCFA</span></div>
+      <div class="ov-stat"><span class="label">Clients servis</span><span class="value">${state.totalServed}</span></div>
+      <div class="ov-stat"><span class="label">Meilleur combo</span><span class="value">x${getComboMultiplierFor(state.bestCombo).toFixed(1).replace('.0', '')}</span></div>
+    </div>
+    <div class="ov-quote">« Le garba, c'est la vie. Le garba, c'est l'amour. »</div>
+    <button class="btn-big" id="btnShareFinal" style="background: linear-gradient(180deg, #009E60, #006B40); color: #fff; margin-bottom: 10px;">📤 Partager mon score</button>
+    <button class="btn-big" id="btnRestartFinal">↻ Recommencer</button>
+  `;
+  $('app').appendChild(ov);
+  ov.querySelector('#btnRestartFinal').addEventListener('click', () => {
+    ov.remove();
+    startGame();
+  });
+  ov.querySelector('#btnShareFinal').addEventListener('click', shareScore);
+  saveBestScore();
+  submitFinalScore();
+}
+
+function gameOver() {
+  state.running = false;
+  const q = QUARTIERS[state.quartierIdx];
+  $('ovFinalScore').textContent = state.totalScore + ' FCFA';
+  $('ovFinalQuartier').textContent = q.name;
+  $('ovFinalClients').textContent = state.totalServed;
+  $('ovGameOverQuote').textContent = QUARTIER_QUOTES_END[state.quartierIdx] || '« Retente ta chance ! »';
+  gameOverOverlay.classList.remove('hidden');
+  saveBestScore();
+  submitFinalScore();
+}
+
+function loadBestScore() {
+  try {
+    const v = localStorage.getItem('garbaRushBest');
+    return v ? parseInt(v, 10) : 0;
+  } catch (e) { return 0; }
+}
+function saveBestScore() {
+  try {
+    const best = loadBestScore();
+    if (state.totalScore > best) {
+      localStorage.setItem('garbaRushBest', String(state.totalScore));
+    }
+  } catch (e) {}
+}
+function updateTitleBest() {
+  const best = loadBestScore();
+  $('titleBest').textContent = 'Meilleur score : ' + best + ' FCFA';
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+initTelegram();
+checkEarlyPlayerOnLoad();
+renderCountdown();
+setInterval(renderCountdown, 60000);
+updateTitleBest();
+activateLeaderboardIfReady();
+</script>
+</body>
+</html>
