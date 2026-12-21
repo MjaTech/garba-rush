@@ -9,21 +9,19 @@
 
 <script>
 window.GARBA_CONFIG = {
-  // ⚠️ À METTRE À JOUR avec tes vraies dates (sinon logique de secours : +30 jours)
-  TOKEN_LAUNCH_DATE: '2026-02-15T20:00:00Z',
-  EARLY_PLAYER_DEADLINE: '2026-02-14T23:59:59Z',
-  // ⚠️ TODO : remplacer par le vrai lien du canal Telegram
+  // ⚠️ À METTRE À JOUR avec tes vraies dates (sinon +30 jours automatique)
+  TOKEN_LAUNCH_DATE: '2026-03-15T20:00:00Z',
+  EARLY_PLAYER_DEADLINE: '2026-03-14T23:59:59Z',
+  TOKEN_NAME: 'GARBA',
   TELEGRAM_CHANNEL: 'https://t.me/GarbaRushCI',
   X_ACCOUNT: 'https://x.com/GarbaRushCI',
-  TOKEN_NAME: 'GARBA',
-  // URL de la mascotte pour l'image de partage (optionnel)
   MASCOT_URL: '',
+  // 🆕 Pour les liens de parrainage (deep linking)
+  BOT_USERNAME: 'GarbaRushCI_bot',   // ⚠️ sans @
+  APP_NAME: 'GarbaRush',              // short name défini dans /newapp
 };
 window.SUPABASE_URL = '';
 window.SUPABASE_KEY = '';
-
-// ⚠️ TODO SUPABASE : exécuter côté Supabase
-// ALTER TABLE leaderboard ADD COLUMN early_player BOOLEAN DEFAULT FALSE;
 </script>
 
 <style>
@@ -41,12 +39,12 @@ window.SUPABASE_KEY = '';
   }
   #app {
     width:100%; max-width:460px;
-    height:100vh;
-    height:100dvh;
+    height:100vh; height:100dvh;
     max-height:900px;
     position:relative; overflow:hidden;
     background:linear-gradient(180deg,#FF8200 0%,#FFB347 30%,#FFD699 55%,#6FB070 75%,#3E7A3E 100%);
     box-shadow:0 0 60px rgba(0,0,0,.6);
+    margin:0 auto;
   }
   .sky-sun {
     position:absolute; top:8%; right:12%; width:80px; height:80px; border-radius:50%;
@@ -61,7 +59,6 @@ window.SUPABASE_KEY = '';
   }
   .skyline div { flex:1; background:#3a1f08; border-radius:3px 3px 0 0; }
 
-  /* Language + Sound buttons */
   .lang-switch {
     position:absolute; top:14px; right:14px; z-index:60;
     display:flex; gap:4px; background:rgba(26,20,16,.6);
@@ -86,7 +83,6 @@ window.SUPABASE_KEY = '';
   }
   .sound-btn:active { transform:scale(.94); }
 
-  /* TITLE */
   #titleScreen {
     position:absolute; inset:0; z-index:50;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -139,6 +135,14 @@ window.SUPABASE_KEY = '';
     transition:transform .08s; text-transform:uppercase; margin-top:10px;
   }
   .btn-daily:active { transform:translateY(4px); box-shadow:0 2px 0 #123d5c; }
+  .btn-invite {
+    font-family:inherit; font-size:16px; font-weight:900; letter-spacing:1px;
+    padding:14px 32px; border-radius:16px; border:none; cursor:pointer;
+    background:linear-gradient(180deg,#6BCB77,#2E7D32); color:#fff;
+    box-shadow:0 6px 0 #1b5e20, 0 8px 20px rgba(0,0,0,.4);
+    transition:transform .08s; text-transform:uppercase; margin-top:10px;
+  }
+  .btn-invite:active { transform:translateY(4px); box-shadow:0 2px 0 #1b5e20; }
   .title-best {
     margin-top:10px; font-size:13px; color:var(--dark);
     background:rgba(255,255,255,.7); padding:6px 14px;
@@ -149,7 +153,6 @@ window.SUPABASE_KEY = '';
     font-size:10px; letter-spacing:2px; color:rgba(255,255,255,.6);
   }
 
-  /* GAME SCREEN */
   #gameScreen {
     position:absolute; inset:0; display:flex; flex-direction:column;
     padding-top:env(safe-area-inset-top, 0);
@@ -171,7 +174,6 @@ window.SUPABASE_KEY = '';
   .hud-value.small { font-size:14px; }
   #hudQuartier .hud-value { color:var(--white); font-size:13px; }
 
-  /* RUSH BANNER */
   .rush-banner {
     position:absolute; top:64px; left:50%; transform:translateX(-50%) scale(0);
     background:linear-gradient(135deg,#ff2e2e,#ff9500);
@@ -190,7 +192,6 @@ window.SUPABASE_KEY = '';
     50% { box-shadow:0 4px 0 rgba(0,0,0,.3), 0 0 40px rgba(255,80,0,.9); }
   }
 
-  /* DAILY BADGE */
   .daily-badge {
     position:absolute; top:64px; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg,#4d96ff,#1e6091);
@@ -200,7 +201,6 @@ window.SUPABASE_KEY = '';
     z-index:54;
   }
 
-  /* CUSTOMER */
   #customerArea {
     flex:0 0 auto; padding:12px 12px 6px;
     display:flex; flex-direction:column; align-items:center; position:relative;
@@ -214,9 +214,7 @@ window.SUPABASE_KEY = '';
   .customer-wrap.leave { animation:custLeave .35s ease-in forwards; }
   @keyframes custEnter { from { transform:translateX(-60px); opacity:0; } to { transform:translateX(0); opacity:1; } }
   @keyframes custLeave { to { transform:translateX(60px); opacity:0; } }
-  .cust-avatar-wrap {
-    position:relative;
-  }
+  .cust-avatar-wrap { position:relative; }
   .cust-avatar {
     width:78px; height:78px; border-radius:50%;
     background:linear-gradient(180deg,#FFF5E1,#FFD699);
@@ -236,9 +234,7 @@ window.SUPABASE_KEY = '';
     filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
     animation:crownFloat 2s ease-in-out infinite;
   }
-  @keyframes crownFloat {
-    50% { transform:translateY(-3px); }
-  }
+  @keyframes crownFloat { 50% { transform:translateY(-3px); } }
   .reaction-emoji {
     position:absolute; top:-20px; right:-14px;
     font-size:40px;
@@ -295,7 +291,6 @@ window.SUPABASE_KEY = '';
     transition:width .1s linear; border-radius:4px;
   }
 
-  /* HEARTS */
   #heartsRow {
     display:flex; gap:6px; margin-bottom:6px;
     font-size:20px;
@@ -303,7 +298,6 @@ window.SUPABASE_KEY = '';
   .heart { filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   .heart.lost { opacity:.35; filter:grayscale(1); }
 
-  /* PLATE */
   #plateArea {
     flex:1 1 auto; display:flex; flex-direction:column;
     align-items:center; justify-content:center;
@@ -328,7 +322,6 @@ window.SUPABASE_KEY = '';
     color:var(--dark); opacity:.7; margin-top:4px;
   }
 
-  /* INGREDIENTS */
   #ingredients {
     flex:0 0 auto; padding:8px 10px 12px;
     padding-bottom:max(12px, env(safe-area-inset-bottom, 12px));
@@ -372,7 +365,6 @@ window.SUPABASE_KEY = '';
   #message.bad  { color:#FF5C5C; }
   #message.gold { color:var(--gold); }
 
-  /* OVERLAYS */
   .overlay {
     position:absolute; inset:0; background:rgba(26,20,16,.9);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -399,21 +391,14 @@ window.SUPABASE_KEY = '';
   }
   .ov-emoji { font-size:64px; margin-bottom:12px; }
 
-  /* BONUS */
-  #bonusSection {
-    width:100%; max-width:340px;
-    margin-bottom:16px;
-  }
+  #bonusSection { width:100%; max-width:340px; margin-bottom:16px; }
   .bonus-title {
     font-size:12px; font-weight:900; color:var(--gold);
     letter-spacing:1px; margin-bottom:8px; text-transform:uppercase;
   }
-  .bonus-grid {
-    display:flex; gap:6px; justify-content:center;
-  }
+  .bonus-grid { display:flex; gap:6px; justify-content:center; }
   .bonus-btn {
-    flex:1;
-    font-family:inherit;
+    flex:1; font-family:inherit;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     padding:10px 4px; border-radius:12px;
     border:2px solid rgba(255,255,255,.2);
@@ -421,13 +406,8 @@ window.SUPABASE_KEY = '';
     color:#fff5e1; cursor:pointer;
     transition:all .15s;
   }
-  .bonus-btn:active:not(:disabled) {
-    transform:scale(.95);
-    background:rgba(255,255,255,.15);
-  }
-  .bonus-btn:disabled {
-    opacity:.6; cursor:default;
-  }
+  .bonus-btn:active:not(:disabled) { transform:scale(.95); background:rgba(255,255,255,.15); }
+  .bonus-btn:disabled { opacity:.6; cursor:default; }
   .bonus-btn.picked {
     border-color:var(--gold);
     background:rgba(255,215,0,.2);
@@ -460,7 +440,6 @@ window.SUPABASE_KEY = '';
   @keyframes toastIn { from { opacity:0; transform:translate(-50%,14px); } }
   @keyframes toastOut { to { opacity:0; transform:translate(-50%,14px); } }
 
-  /* LEADERBOARD */
   .lb-row {
     display:flex; align-items:center; gap:10px;
     padding:10px 12px; margin-bottom:6px;
@@ -502,6 +481,7 @@ window.SUPABASE_KEY = '';
     <div class="title-tag" data-i18n="title_tag">Sers le meilleur garba du Garbadrome !</div>
     <button id="btnStart" class="btn-big" data-i18n="btn_play">▶ Jouer</button>
     <button id="btnDaily" class="btn-daily" data-i18n="btn_daily">🔥 Défi du jour</button>
+    <button id="btnInvite" class="btn-invite" data-i18n="btn_invite">🎁 Inviter un ami</button>
     <div id="dailyInfo" class="title-best" style="background:linear-gradient(135deg,#4d96ff,#1e6091);color:#fff;display:none;"></div>
     <div class="title-best" id="titleBest">Meilleur score : 0 FCFA</div>
     <div id="earlyPlayerBadge" class="title-best" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1410;font-weight:900;display:none;margin-top:6px;box-shadow:0 0 20px rgba(255,215,0,.6);" data-i18n="early_badge">🏅 Badge Early Player actif</div>
@@ -623,7 +603,7 @@ window.SUPABASE_KEY = '';
 
 <script>
 /* ================================================================
-   INIT DATES — logique de secours si dates expirées
+   INIT DATES
    ================================================================ */
 (function ensureDates() {
   const now = Date.now();
@@ -648,6 +628,7 @@ const I18N = {
     title_tag: 'Sers le meilleur garba du Garbadrome !',
     btn_play: '▶ Jouer',
     btn_daily: '🔥 Défi du jour',
+    btn_invite: '🎁 Inviter un ami',
     daily_streak: '🔥 Jour {n} de suite',
     best_score: 'Meilleur score : {n} FCFA',
     early_badge: '🏅 Badge Early Player actif',
@@ -708,6 +689,7 @@ const I18N = {
     toast_share_copy_fail: 'Impossible de copier 😕',
     toast_image_download: '📸 Image téléchargée !',
     toast_bonus_taken: '🎁 Bonus pris : {b}',
+    toast_referred: '🎁 Tu as été invité ! Bienvenue au Garbadrome.',
     countdown_token: '🪙 Token GARBA',
     countdown_live: '🪙 Token {t} LIVE !',
     countdown_days: 'dans {n} jour{s}',
@@ -721,6 +703,7 @@ const I18N = {
     share_play: '🎮 Joue aussi : {url}',
     share_token: '🪙 Token {t} bientôt — {channel}',
     share_title: 'GARBA RUSH',
+    share_invite_text: "🍚 Viens jouer à GARBA RUSH — le maquis d'Abidjan en jeu. Badge Early Player pour les premiers !",
     bonus_title: '🎁 Choisis un bonus pour la suite',
     bonus_patience: '+2s patience',
     bonus_tip: '+25% pourboires',
@@ -752,6 +735,7 @@ const I18N = {
     title_tag: 'Serve the best garba at the Garbadrome!',
     btn_play: '▶ Play',
     btn_daily: '🔥 Daily challenge',
+    btn_invite: '🎁 Invite a friend',
     daily_streak: '🔥 Day {n} streak',
     best_score: 'Best score: {n} FCFA',
     early_badge: '🏅 Early Player badge active',
@@ -812,6 +796,7 @@ const I18N = {
     toast_share_copy_fail: "Couldn't copy 😕",
     toast_image_download: '📸 Image downloaded!',
     toast_bonus_taken: '🎁 Bonus taken: {b}',
+    toast_referred: '🎁 You were invited! Welcome to the Garbadrome.',
     countdown_token: '🪙 GARBA token',
     countdown_live: '🪙 {t} token LIVE!',
     countdown_days: 'in {n} day{s}',
@@ -825,6 +810,7 @@ const I18N = {
     share_play: '🎮 Play too: {url}',
     share_token: '🪙 {t} token soon — {channel}',
     share_title: 'GARBA RUSH',
+    share_invite_text: "🍚 Come play GARBA RUSH — Abidjan's maquis as a game. Early Player badge for the first ones!",
     bonus_title: '🎁 Pick a bonus for the next district',
     bonus_patience: '+2s patience',
     bonus_tip: '+25% tips',
@@ -997,7 +983,7 @@ const AVATARS = ['😀','😎','🤓','😊','😇','🥸','🤠','😺','🧑�
    STATE
    ================================================================ */
 const state = {
-  mode: 'normal', // 'normal' | 'daily'
+  mode: 'normal',
   quartierIdx: 0,
   score: 0, quartierScore: 0,
   combo: 0, bestCombo: 0, quartierBestCombo: 0,
@@ -1038,7 +1024,6 @@ const rushBannerEl     = $('rushBanner');
 const dailyBadgeEl     = $('dailyBadge');
 const vipCrownEl       = $('vipCrown');
 
-/* UTILS */
 function showMessage(text, cls = 'good') {
   messageEl.textContent = text;
   messageEl.className = '';
@@ -1109,6 +1094,85 @@ function getTelegramUser() {
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return tg.initDataUnsafe.user;
   } catch (e) {}
   return { id: 0, first_name: 'Anonyme', username: 'anon' };
+}
+
+/* ================================================================
+   🆕 REFERRAL — Deep linking + partage natif Telegram
+   ================================================================ */
+function getMyReferralCode() {
+  const user = getTelegramUser();
+  if (user.id && user.id !== 0) return 'u' + user.id;
+  let code = localStorage.getItem('garbaRefCode');
+  if (!code) {
+    code = 'l' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('garbaRefCode', code);
+  }
+  return code;
+}
+
+function buildReferralLink(code) {
+  const c = code || getMyReferralCode();
+  const bot = window.GARBA_CONFIG.BOT_USERNAME;
+  const app = window.GARBA_CONFIG.APP_NAME;
+  const base = app ? `https://t.me/${bot}/${app}` : `https://t.me/${bot}`;
+  return `${base}?startapp=${encodeURIComponent(c)}`;
+}
+
+function getStartParam() {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+  } catch (e) { return ''; }
+}
+
+async function captureReferralOnOpen() {
+  const param = getStartParam();
+  if (!param) return;
+  if (!param.startsWith('u') && !param.startsWith('l')) return;
+
+  const myCode = getMyReferralCode();
+  if (param === myCode) return;
+  if (localStorage.getItem('garbaReferredBy')) return;
+
+  localStorage.setItem('garbaReferredBy', param);
+  localStorage.setItem('garbaReferredAt', new Date().toISOString());
+
+  if (isSupabaseConfigured()) {
+    try {
+      const user = getTelegramUser();
+      if (user.id && user.id !== 0) {
+        await fetch(`${window.SUPABASE_URL}/rest/v1/referrals`, {
+          method: 'POST',
+          headers: {
+            'apikey': window.SUPABASE_KEY,
+            'Authorization': `Bearer ${window.SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=ignore-duplicates',
+          },
+          body: JSON.stringify({
+            referrer_code: param,
+            referred_telegram_id: user.id,
+            referred_first_name: user.first_name || 'Anonyme',
+          }),
+        });
+      }
+    } catch (e) { console.warn('submitReferral:', e); }
+  }
+
+  setTimeout(() => toast(t('toast_referred'), 3500), 1200);
+}
+
+function shareToTelegram(payload) {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const link = buildReferralLink();
+  const text = payload && payload.text ? payload.text : t('share_invite_text');
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl, '_blank');
+}
+
+function shareInvite() {
+  shareToTelegram({ text: t('share_invite_text') });
 }
 
 /* ================================================================
@@ -1261,9 +1325,6 @@ function startRushHour() {
   }, RUSH_DURATION);
 }
 
-/* ================================================================
-   REACTION POPUP
-   ================================================================ */
 function showReaction(emoji) {
   const wrap = custAvatar.parentElement;
   if (!wrap) return;
@@ -1399,7 +1460,6 @@ async function buildShareCanvas() {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Background gradient
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, '#FF8200');
   bg.addColorStop(0.45, '#FFB347');
@@ -1408,14 +1468,12 @@ async function buildShareCanvas() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Sun
   ctx.beginPath();
   ctx.arc(W - 180, 160, 100, 0, Math.PI * 2);
   ctx.fillStyle = '#FFD700';
   ctx.fill();
   ctx.lineWidth = 10; ctx.strokeStyle = '#1a1410'; ctx.stroke();
 
-  // Mascot
   if (window.GARBA_CONFIG.MASCOT_URL) {
     try {
       const img = await loadImage(window.GARBA_CONFIG.MASCOT_URL);
@@ -1425,7 +1483,6 @@ async function buildShareCanvas() {
     drawEmojiMascot(ctx, W/2, 360, 380);
   }
 
-  // Brand
   ctx.font = '900 90px Trebuchet MS';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 16; ctx.strokeStyle = '#1a1410';
@@ -1433,7 +1490,6 @@ async function buildShareCanvas() {
   ctx.fillStyle = '#FFD700';
   ctx.fillText('GARBA RUSH', W/2, 640);
 
-  // Score
   ctx.font = '900 120px Trebuchet MS';
   ctx.lineWidth = 18; ctx.strokeStyle = '#1a1410';
   const scoreStr = formatScore(state.totalScore) + ' F';
@@ -1441,7 +1497,6 @@ async function buildShareCanvas() {
   ctx.fillStyle = '#FFFFFF';
   ctx.fillText(scoreStr, W/2, 780);
 
-  // District + clients
   ctx.font = '800 44px Trebuchet MS';
   const q = QUARTIERS[state.quartierIdx];
   const info = `📍 ${q.name}  ·  👥 ${state.totalServed}  ·  🏆 x${getComboMultiplierFor(state.bestCombo).toFixed(1).replace('.0','')}`;
@@ -1450,7 +1505,6 @@ async function buildShareCanvas() {
   ctx.fillStyle = '#FFF5E1';
   ctx.fillText(info, W/2, 900);
 
-  // Badge early player
   if (isEarlyPlayer()) {
     ctx.font = '900 34px Trebuchet MS';
     ctx.fillStyle = '#FFD700';
@@ -1458,7 +1512,6 @@ async function buildShareCanvas() {
     ctx.fillText('🏅 EARLY PLAYER', W/2, 970);
   }
 
-  // URL
   ctx.font = '700 30px Trebuchet MS';
   ctx.fillStyle = 'rgba(255,255,255,.85)';
   ctx.fillText('mjatech.github.io/garba-rush', W/2, 1030);
@@ -1486,11 +1539,8 @@ async function shareScoreImage() {
             text: t('share_score', { n: formatScore(state.totalScore) }),
           });
           return;
-        } catch (e) {
-          // Cancelled or failed — fall through to download
-        }
+        } catch (e) {}
       }
-      // Fallback : download
       try {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1511,22 +1561,21 @@ function shareScoreText() {
   const q = QUARTIERS[state.quartierIdx] || { name: 'Yopougon' };
   const score = state.totalScore || 0;
   const combo = getComboMultiplierFor(state.bestCombo).toFixed(1).replace('.0', '');
-  const lines = [
+  const text = [
     t('share_score', { n: formatScore(score) }),
     t('share_quartier', { q: q.name }),
     t('share_clients', { n: state.totalServed }),
     t('share_combo', { m: combo }),
-    '',
-    t('share_play', { url: window.location.href }),
-    t('share_token', { t: window.GARBA_CONFIG.TOKEN_NAME, channel: window.GARBA_CONFIG.TELEGRAM_CHANNEL }),
-  ];
-  const text = lines.join('\n');
-  if (navigator.share) {
-    navigator.share({ title: t('share_title'), text, url: window.location.href })
-      .catch(() => copyToClipboard(text));
-  } else {
-    copyToClipboard(text);
+  ].join(' · ');
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.openTelegramLink) {
+    const link = buildReferralLink();
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    tg.openTelegramLink(shareUrl);
+    return;
   }
+  copyToClipboard(text + '\n' + buildReferralLink());
 }
 function copyToClipboard(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1569,7 +1618,6 @@ function buildIngredients() {
   });
 }
 
-/* ORDERS — 5 ingrédients authentiques, Fisher-Yates pour la déterminisme */
 function generateOrder(d) {
   const order = { attieke: 1 };
   const n = Math.min(4, 1 + Math.floor(d / 2) + (rnd() < .5 ? 1 : 0));
@@ -1592,11 +1640,12 @@ function applyAutoBonus(order) {
   }
 }
 
-/* EVENT WIRING */
 $('btnStart').addEventListener('click', () => { initAudio(); startGame('normal'); });
 $('btnDaily').addEventListener('click', () => { initAudio(); startGame('daily'); });
+$('btnInvite').addEventListener('click', shareInvite);
 $('btnRetry').addEventListener('click', () => { startGame(state.mode); });
 $('btnNextLevel').addEventListener('click', () => {
+  document.querySelectorAll('.overlay').forEach(ov => ov.classList.add('hidden'));
   state.quartierIdx++;
   if (state.quartierIdx >= QUARTIERS.length) { showFinalVictory(); return; }
   startQuartier();
@@ -1623,7 +1672,6 @@ document.querySelectorAll('.bonus-btn').forEach(btn => {
   });
 });
 
-/* START GAME */
 function startGame(mode = 'normal') {
   state.mode = mode;
   state.quartierIdx = 0;
@@ -1646,13 +1694,15 @@ function startGame(mode = 'normal') {
   }
 
   titleScreen.classList.add('hidden');
-  levelOverlay.classList.add('hidden');
-  gameOverOverlay.classList.add('hidden');
+  document.querySelectorAll('.overlay').forEach(ov => ov.classList.add('hidden'));
   gameScreen.classList.remove('hidden');
   startQuartier();
 }
 
 function startQuartier() {
+  // ✅ Masque TOUS les overlays (corrige le bug "Quartier suivant" bloqué)
+  document.querySelectorAll('.overlay').forEach(ov => ov.classList.add('hidden'));
+
   const q = QUARTIERS[state.quartierIdx];
   state.quartierScore = 0;
   state.score = 0;
@@ -1683,7 +1733,6 @@ function updateHUD() {
 
 function getComboMultiplier() { return getComboMultiplierFor(state.combo); }
 
-/* SPAWN — avec RNG seedé si daily */
 function spawnCustomer() {
   if (!state.running) return;
   const q = QUARTIERS[state.quartierIdx];
@@ -1691,7 +1740,6 @@ function spawnCustomer() {
   state.plate = {};
   Object.keys(INGREDIENTS).forEach(k => state.plate[k] = 0);
 
-  // RNG swap pour daily
   const oldRand = _rand;
   if (state.mode === 'daily' && state.dailyRng) _rand = state.dailyRng;
   let order, name, avatar, quote;
@@ -1704,13 +1752,10 @@ function spawnCustomer() {
     _rand = oldRand;
   }
 
-  // VIP? (pas en daily, pour déterminisme)
   const isVip = state.mode !== 'daily' && Math.random() < 0.15;
 
-  // Bonus auto
   applyAutoBonus(order);
 
-  // Patience
   const basePatience = q.patience + (state.bonus.patience || 0);
   const finalPatience = isVip ? basePatience * 0.7 : basePatience;
 
@@ -1738,7 +1783,6 @@ function spawnCustomer() {
   state.patienceTotal = finalPatience * 1000;
   state.patienceEndAt = Date.now() + state.patienceTotal;
 
-  // Invalide les anciennes boucles
   state.patienceToken++;
   const token = state.patienceToken;
 
@@ -1748,7 +1792,6 @@ function spawnCustomer() {
   maybeStartRushHour();
 }
 
-/* PATIENCE — token pour éviter les fuites */
 function tickPatience(token) {
   if (token !== state.patienceToken) return;
   if (!state.running || !state.currentCustomer) return;
@@ -1833,28 +1876,22 @@ function checkComplete() {
 
 function serveCustomer() {
   if (!state.currentCustomer || !state.running) return;
-
-  // Invalide la boucle patience (évite le bug)
   state.patienceToken++;
-
   const remaining = state.patienceEndAt - Date.now();
   const patiencePct = Math.max(0, remaining / state.patienceTotal);
   const q = QUARTIERS[state.quartierIdx];
 
-  // Prix
   let basePrice = q.basePrice * (1 + (state.bonus.tip || 0));
   const rushActive = isRushActive();
   if (rushActive) basePrice *= 2;
   const vipMult = state.currentCustomer.isVip ? 2 : 1;
   basePrice *= vipMult;
 
-  // Bonus vitesse
   let speedBonus = 0;
   if (patiencePct > 0.6) speedBonus = basePrice * 0.5;
   else if (patiencePct > 0.3) speedBonus = basePrice * 0.25;
   else if (patiencePct > 0.1) speedBonus = basePrice * 0.1;
 
-  // Combo
   state.combo++;
   if (state.combo > state.bestCombo) state.bestCombo = state.combo;
   if (state.combo > state.quartierBestCombo) state.quartierBestCombo = state.combo;
@@ -1867,29 +1904,22 @@ function serveCustomer() {
   state.clientsServed++;
   state.totalServed++;
 
-  // Réaction + son
   custAvatar.textContent = '😋';
   showReaction('😋');
   const perfect = patiencePct > 0.6 && mult >= 1.5;
 
   if (state.currentCustomer.isVip && rushActive) {
-    sfxPerfect();
-    showMessage('👑🔥 VIP x4 +' + total + ' F', 'gold');
+    sfxPerfect(); showMessage('👑🔥 VIP x4 +' + total + ' F', 'gold');
   } else if (state.currentCustomer.isVip) {
-    sfxPerfect();
-    showMessage(t('msg_vip_serve', { n: total }), 'gold');
+    sfxPerfect(); showMessage(t('msg_vip_serve', { n: total }), 'gold');
   } else if (rushActive) {
-    sfxPerfect();
-    showMessage(t('msg_rush_serve', { n: total }), 'gold');
+    sfxPerfect(); showMessage(t('msg_rush_serve', { n: total }), 'gold');
   } else if (perfect) {
-    sfxPerfect();
-    showMessage(t('msg_score_perfect', { n: total }), 'gold');
+    sfxPerfect(); showMessage(t('msg_score_perfect', { n: total }), 'gold');
   } else if (mult >= 2) {
-    sfxGood(state.combo);
-    showMessage(t('msg_score_combo', { m: mult.toFixed(1), n: total }), 'gold');
+    sfxGood(state.combo); showMessage(t('msg_score_combo', { m: mult.toFixed(1), n: total }), 'gold');
   } else {
-    sfxGood(state.combo);
-    showMessage(t('msg_score', { n: total }), 'good');
+    sfxGood(state.combo); showMessage(t('msg_score', { n: total }), 'good');
   }
   vibrate([10, 30, 10]);
 
@@ -1907,10 +1937,7 @@ function serveCustomer() {
 
 function customerLeft() {
   if (!state.currentCustomer) return;
-
-  // Invalide la boucle
   state.patienceToken++;
-
   sfxLose(); vibrate([40, 60, 40]);
   custAvatar.textContent = '😡';
   custAvatar.classList.add('angry');
@@ -1976,7 +2003,6 @@ function levelComplete() {
   $('ovLevelQuote').textContent = getQuartierQuotes()[state.quartierIdx];
   $('btnNextLevel').textContent = isLast ? t('btn_final_destiny') : t('btn_next');
 
-  // Bonus section : masquée si dernier ou daily
   const bonusSection = $('bonusSection');
   const showBonus = !isLast && state.mode !== 'daily';
   bonusSection.style.display = showBonus ? 'block' : 'none';
@@ -1991,11 +2017,9 @@ function levelComplete() {
 }
 
 function showFinalVictory() {
-  levelOverlay.classList.add('hidden');
+  document.querySelectorAll('.overlay').forEach(ov => ov.classList.add('hidden'));
   gameScreen.classList.add('hidden');
-
   if (state.mode === 'daily') saveDailyResult(state.totalScore);
-
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.style.zIndex = 50;
@@ -2017,19 +2041,12 @@ function showFinalVictory() {
   ov.querySelector('#btnShareFinal').addEventListener('click', shareScoreImage);
   saveBestScore();
   submitFinalScore();
-
-  if (state.mode === 'daily') {
-    setTimeout(() => {
-      toast(`🔥 ${t('daily_streak', { n: getDailyStreak() })}`, 4000);
-    }, 500);
-  }
 }
 
 function gameOver() {
   state.running = false;
   state.patienceToken++;
   const q = QUARTIERS[state.quartierIdx];
-
   $('ovGoTitle').textContent = t('ov_go_title');
   $('ovGameOverSub').textContent = t('ov_go_sub');
   $('ovFinalScore').textContent = state.totalScore + ' FCFA';
@@ -2037,21 +2054,11 @@ function gameOver() {
   $('ovFinalClients').textContent = state.totalServed;
   $('ovGameOverQuote').textContent = getQuartierQuotesEnd()[state.quartierIdx] || '';
   gameOverOverlay.classList.remove('hidden');
-
   saveBestScore();
   submitFinalScore();
-
-  if (state.mode === 'daily') {
-    saveDailyResult(state.totalScore);
-    setTimeout(() => {
-      toast(`🔥 ${t('daily_streak', { n: getDailyStreak() })}`, 4000);
-    }, 500);
-  }
+  if (state.mode === 'daily') saveDailyResult(state.totalScore);
 }
 
-/* ================================================================
-   BEST SCORE (localStorage)
-   ================================================================ */
 function loadBestScore() {
   try { const v = localStorage.getItem('garbaRushBest'); return v ? parseInt(v, 10) : 0; }
   catch (e) { return 0; }
@@ -2075,6 +2082,7 @@ loadSoundPref();
 initTelegram();
 applyI18n();
 checkEarlyPlayerOnLoad();
+captureReferralOnOpen();   // 🆕 capture du parrainage à l'ouverture
 renderCountdown();
 updateDailyInfo();
 setInterval(renderCountdown, 60000);
