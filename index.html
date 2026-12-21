@@ -2090,6 +2090,74 @@ updateDailyInfo();
 setInterval(renderCountdown, 60000);
 updateTitleBest();
 activateLeaderboardIfReady();
+  /* ================================================================
+   SUPPRESSION AUTO DU FOND BLANC DE MAGGI
+   ================================================================ */
+(function cleanMaggiBackground() {
+  const url = 'maggi.png?v=' + Date.now();
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      const w = c.width = img.naturalWidth;
+      const h = c.height = img.naturalHeight;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const visited = new Uint8Array(w * h);
+      const stack = [0, w - 1, (h - 1) * w, w * h - 1];
+
+      const isWhite = (idx) => {
+        const i = idx * 4;
+        return d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232;
+      };
+
+      // Remplit uniquement le blanc extérieur (ne touche pas le dessus argenté du cube)
+      while (stack.length) {
+        const idx = stack.pop();
+        if (idx < 0 || idx >= w * h || visited[idx]) continue;
+        visited[idx] = 1;
+        if (!isWhite(idx)) continue;
+        d[idx * 4 + 3] = 0;
+        const x = idx % w;
+        const y = (idx / w) | 0;
+        if (x > 0) stack.push(idx - 1);
+        if (x < w - 1) stack.push(idx + 1);
+        if (y > 0) stack.push(idx - w);
+        if (y < h - 1) stack.push(idx + w);
+      }
+
+      // Adoucit les contours blancs restants (1 px)
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          if (d[idx * 4 + 3] === 0) continue;
+          if (d[(idx - 1) * 4 + 3] === 0 || d[(idx + 1) * 4 + 3] === 0 ||
+              d[(idx - w) * 4 + 3] === 0 || d[(idx + w) * 4 + 3] === 0) {
+            const i = idx * 4;
+            if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) d[i + 3] = 100;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      const cleanUrl = c.toDataURL('image/png');
+
+      INGREDIENTS.maggi.img = cleanUrl;
+      const titleImg = document.querySelector('.title-emoji-row img');
+      if (titleImg) titleImg.src = cleanUrl;
+      buildIngredients();
+      updatePlateUI();
+      if (state.currentCustomer) renderOrderBubble();
+    } catch (e) {
+      console.warn('Nettoyage Maggi impossible :', e);
+    }
+  };
+  img.onerror = () => console.warn('Impossible de charger maggi.png');
+  img.src = url;
+})();
 </script>
 </body>
 </html>
