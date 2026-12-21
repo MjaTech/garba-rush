@@ -9,16 +9,14 @@
 
 <script>
 window.GARBA_CONFIG = {
-  // ⚠️ À METTRE À JOUR avec tes vraies dates (sinon +30 jours automatique)
   TOKEN_LAUNCH_DATE: '2026-03-15T20:00:00Z',
   EARLY_PLAYER_DEADLINE: '2026-03-14T23:59:59Z',
   TOKEN_NAME: 'GARBA',
   TELEGRAM_CHANNEL: 'https://t.me/GarbaRushCI',
   X_ACCOUNT: 'https://x.com/GarbaRushCI',
   MASCOT_URL: '',
-  // 🆕 Pour les liens de parrainage (deep linking)
-  BOT_USERNAME: 'GarbaRushCI_bot',   // ⚠️ sans @
-  APP_NAME: 'GarbaRush',              // short name défini dans /newapp
+  BOT_USERNAME: 'GarbaRushCI_bot',
+  APP_NAME: 'GarbaRush',
 };
 window.SUPABASE_URL = '';
 window.SUPABASE_KEY = '';
@@ -117,7 +115,9 @@ window.SUPABASE_KEY = '';
   .title-emoji-row {
     font-size:36px; letter-spacing:8px; margin-bottom:20px;
     filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));
+    display:flex; align-items:center; gap:8px;
   }
+  .title-emoji-row img { width:40px; height:40px; object-fit:contain; }
   .btn-big {
     font-family:inherit; font-size:20px; font-weight:900; letter-spacing:1px;
     padding:18px 44px; border-radius:16px; border:none; cursor:pointer;
@@ -279,6 +279,7 @@ window.SUPABASE_KEY = '';
   }
   .order-item.done { background:#B8F0B8; border-color:var(--green); transform:scale(1.08); }
   .order-item .count { font-size:11px; font-weight:900; color:var(--dark); margin-left:1px; }
+  .order-item img { width:18px; height:18px; object-fit:contain; }
   .patience-wrap {
     margin-top:8px; width:100%; max-width:280px;
     height:11px; background:rgba(0,0,0,.3);
@@ -316,6 +317,10 @@ window.SUPABASE_KEY = '';
     content:attr(data-empty); color:#8a7355; font-size:11px; font-style:italic;
   }
   .plate-emoji { font-size:20px; animation:platePop .2s ease-out; }
+  .plate-img {
+    width:22px; height:22px; object-fit:contain;
+    animation:platePop .2s ease-out;
+  }
   @keyframes platePop { from { transform:scale(0); } to { transform:scale(1); } }
   .plate-label {
     font-size:10px; letter-spacing:2px; font-weight:bold;
@@ -344,6 +349,7 @@ window.SUPABASE_KEY = '';
   .ing-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #8a7355; }
   .ing-btn:disabled { opacity:.4; }
   .ing-emoji { font-size:26px; line-height:1; }
+  .ing-img { width:32px; height:32px; object-fit:contain; display:block; }
   .ing-name { font-size:10px; font-weight:900; letter-spacing:.5px; margin-top:3px; text-align:center; }
 
   #message {
@@ -470,7 +476,7 @@ window.SUPABASE_KEY = '';
   <button id="btnSound" class="sound-btn" aria-label="Toggle sound">🔊</button>
 
   <div id="titleScreen">
-    <div class="title-emoji-row">🍚🐟🌶️🍅🧂</div>
+    <div class="title-emoji-row">🍚🐟🌶️🍅<img src="maggi.png" alt="Maggi"></div>
     <div class="title-logo">GARBA RUSH</div>
     <div class="title-sub" data-i18n="title_sub">Le Garbadrome d'Abidjan</div>
     <div class="title-flag">
@@ -949,14 +955,14 @@ function getYesterdaySeed() {
 }
 
 /* ================================================================
-   DATA
+   DATA — Maggi utilise la photo maggi.png
    ================================================================ */
 const INGREDIENTS = {
   attieke: { emoji: '🍚' },
   thon:    { emoji: '🐟' },
   piment:  { emoji: '🌶️' },
   tomate:  { emoji: '🍅' },
-  maggi:   { emoji: '🧂' },
+  maggi:   { emoji: '🟨', img: 'maggi.png' },
 };
 const ING_ORDER = ['attieke', 'thon', 'piment', 'tomate', 'maggi'];
 const ING_NAME_KEYS = {
@@ -1097,7 +1103,7 @@ function getTelegramUser() {
 }
 
 /* ================================================================
-   🆕 REFERRAL — Deep linking + partage natif Telegram
+   REFERRAL
    ================================================================ */
 function getMyReferralCode() {
   const user = getTelegramUser();
@@ -1109,7 +1115,6 @@ function getMyReferralCode() {
   }
   return code;
 }
-
 function buildReferralLink(code) {
   const c = code || getMyReferralCode();
   const bot = window.GARBA_CONFIG.BOT_USERNAME;
@@ -1117,26 +1122,21 @@ function buildReferralLink(code) {
   const base = app ? `https://t.me/${bot}/${app}` : `https://t.me/${bot}`;
   return `${base}?startapp=${encodeURIComponent(c)}`;
 }
-
 function getStartParam() {
   try {
     const tg = window.Telegram && window.Telegram.WebApp;
     return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
   } catch (e) { return ''; }
 }
-
 async function captureReferralOnOpen() {
   const param = getStartParam();
   if (!param) return;
   if (!param.startsWith('u') && !param.startsWith('l')) return;
-
   const myCode = getMyReferralCode();
   if (param === myCode) return;
   if (localStorage.getItem('garbaReferredBy')) return;
-
   localStorage.setItem('garbaReferredBy', param);
   localStorage.setItem('garbaReferredAt', new Date().toISOString());
-
   if (isSupabaseConfigured()) {
     try {
       const user = getTelegramUser();
@@ -1158,10 +1158,8 @@ async function captureReferralOnOpen() {
       }
     } catch (e) { console.warn('submitReferral:', e); }
   }
-
   setTimeout(() => toast(t('toast_referred'), 3500), 1200);
 }
-
 function shareToTelegram(payload) {
   const tg = window.Telegram && window.Telegram.WebApp;
   const link = buildReferralLink();
@@ -1170,13 +1168,10 @@ function shareToTelegram(payload) {
   if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
   else window.open(shareUrl, '_blank');
 }
-
-function shareInvite() {
-  shareToTelegram({ text: t('share_invite_text') });
-}
+function shareInvite() { shareToTelegram({ text: t('share_invite_text') }); }
 
 /* ================================================================
-   EARLY PLAYER + COUNTDOWN + DAILY INFO
+   EARLY PLAYER + COUNTDOWN + DAILY
    ================================================================ */
 function isEarlyPlayer() {
   try { return localStorage.getItem('garbaEarlyPlayer') === '1'; } catch (e) { return false; }
@@ -1264,7 +1259,7 @@ function saveDailyResult(score) {
 }
 
 /* ================================================================
-   SOUND TOGGLE
+   SOUND
    ================================================================ */
 function loadSoundPref() {
   try {
@@ -1324,7 +1319,6 @@ function startRushHour() {
     if (rushBannerEl) rushBannerEl.classList.remove('show');
   }, RUSH_DURATION);
 }
-
 function showReaction(emoji) {
   const wrap = custAvatar.parentElement;
   if (!wrap) return;
@@ -1442,7 +1436,7 @@ function activateLeaderboardIfReady() {
 }
 
 /* ================================================================
-   PARTAGE — image visuelle
+   PARTAGE IMAGE
    ================================================================ */
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -1453,7 +1447,6 @@ function loadImage(url) {
     img.src = url;
   });
 }
-
 async function buildShareCanvas() {
   const W = 1080, H = 1080;
   const canvas = document.createElement('canvas');
@@ -1518,13 +1511,11 @@ async function buildShareCanvas() {
 
   return canvas;
 }
-
 function drawEmojiMascot(ctx, x, y, size) {
   ctx.font = `${size}px sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('🍚', x, y);
 }
-
 async function shareScoreImage() {
   try {
     const canvas = await buildShareCanvas();
@@ -1548,15 +1539,10 @@ async function shareScoreImage() {
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         toast(t('toast_image_download'), 2500);
-      } catch (e) {
-        shareScoreText();
-      }
+      } catch (e) { shareScoreText(); }
     }, 'image/png');
-  } catch (e) {
-    shareScoreText();
-  }
+  } catch (e) { shareScoreText(); }
 }
-
 function shareScoreText() {
   const q = QUARTIERS[state.quartierIdx] || { name: 'Yopougon' };
   const score = state.totalScore || 0;
@@ -1567,7 +1553,6 @@ function shareScoreText() {
     t('share_clients', { n: state.totalServed }),
     t('share_combo', { m: combo }),
   ].join(' · ');
-
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg && tg.openTelegramLink) {
     const link = buildReferralLink();
@@ -1591,9 +1576,7 @@ function fallbackCopy(text) {
     document.body.appendChild(ta); ta.select();
     document.execCommand('copy'); ta.remove();
     toast(t('toast_share_copied'), 2000);
-  } catch (e) {
-    toast(t('toast_share_copy_fail'), 2000);
-  }
+  } catch (e) { toast(t('toast_share_copy_fail'), 2000); }
 }
 
 /* ================================================================
@@ -1612,7 +1595,14 @@ function buildIngredients() {
     const btn = document.createElement('button');
     btn.className = 'ing-btn';
     btn.dataset.ing = ing;
-    btn.innerHTML = `<span class="ing-emoji">${def.emoji}</span><span class="ing-name">${t(ING_NAME_KEYS[ing]).toUpperCase()}</span>`;
+    const label = t(ING_NAME_KEYS[ing]).toUpperCase();
+    let iconHtml;
+    if (def.img) {
+      iconHtml = `<img class="ing-img" src="${def.img}" alt="${label}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<span class=&quot;ing-emoji&quot;>${def.emoji}</span>')">`;
+    } else {
+      iconHtml = `<span class="ing-emoji">${def.emoji}</span>`;
+    }
+    btn.innerHTML = `${iconHtml}<span class="ing-name">${label}</span>`;
     btn.addEventListener('click', () => tapIngredient(ing));
     ingredientsGrid.appendChild(btn);
   });
@@ -1627,7 +1617,6 @@ function generateOrder(d) {
   if (d >= 4 && order.piment && rnd() < .3) order.piment = 2;
   return order;
 }
-
 function applyAutoBonus(order) {
   if (!state.bonus.autoUnits) return;
   let remaining = state.bonus.autoUnits;
@@ -1700,7 +1689,6 @@ function startGame(mode = 'normal') {
 }
 
 function startQuartier() {
-  // ✅ Masque TOUS les overlays (corrige le bug "Quartier suivant" bloqué)
   document.querySelectorAll('.overlay').forEach(ov => ov.classList.add('hidden'));
 
   const q = QUARTIERS[state.quartierIdx];
@@ -1736,7 +1724,6 @@ function getComboMultiplier() { return getComboMultiplierFor(state.combo); }
 function spawnCustomer() {
   if (!state.running) return;
   const q = QUARTIERS[state.quartierIdx];
-
   state.plate = {};
   Object.keys(INGREDIENTS).forEach(k => state.plate[k] = 0);
 
@@ -1753,7 +1740,6 @@ function spawnCustomer() {
   }
 
   const isVip = state.mode !== 'daily' && Math.random() < 0.15;
-
   applyAutoBonus(order);
 
   const basePatience = q.patience + (state.bonus.patience || 0);
@@ -1785,10 +1771,8 @@ function spawnCustomer() {
 
   state.patienceToken++;
   const token = state.patienceToken;
-
   patienceBar.style.width = '100%';
   tickPatience(token);
-
   maybeStartRushHour();
 }
 
@@ -1817,7 +1801,10 @@ function renderOrderBubble() {
     const item = document.createElement('div');
     item.className = 'order-item' + (done ? ' done' : '');
     item.dataset.ing = ing;
-    item.innerHTML = `<span>${def.emoji}</span>` + (count > 1 ? `<span class="count">x${count}</span>` : '');
+    const icon = def.img
+      ? `<img src="${def.img}" alt="${ing}" onerror="this.replaceWith(document.createTextNode('${def.emoji}'))">`
+      : `<span>${def.emoji}</span>`;
+    item.innerHTML = icon + (count > 1 ? `<span class="count">x${count}</span>` : '');
     orderBubble.appendChild(item);
   });
 }
@@ -1835,12 +1822,27 @@ function updateOrderUI() {
 function updatePlateUI() {
   plateEl.innerHTML = '';
   ING_ORDER.forEach(ing => {
+    const def = INGREDIENTS[ing];
     const count = state.plate[ing] || 0;
     for (let i = 0; i < count; i++) {
-      const el = document.createElement('span');
-      el.className = 'plate-emoji';
-      el.textContent = INGREDIENTS[ing].emoji;
-      plateEl.appendChild(el);
+      if (def.img) {
+        const el = document.createElement('img');
+        el.className = 'plate-img';
+        el.src = def.img;
+        el.alt = ing;
+        el.onerror = () => {
+          const sp = document.createElement('span');
+          sp.className = 'plate-emoji';
+          sp.textContent = def.emoji;
+          el.replaceWith(sp);
+        };
+        plateEl.appendChild(el);
+      } else {
+        const el = document.createElement('span');
+        el.className = 'plate-emoji';
+        el.textContent = def.emoji;
+        plateEl.appendChild(el);
+      }
     }
   });
 }
@@ -2082,7 +2084,7 @@ loadSoundPref();
 initTelegram();
 applyI18n();
 checkEarlyPlayerOnLoad();
-captureReferralOnOpen();   // 🆕 capture du parrainage à l'ouverture
+captureReferralOnOpen();
 renderCountdown();
 updateDailyInfo();
 setInterval(renderCountdown, 60000);
