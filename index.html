@@ -84,7 +84,7 @@ window.SUPABASE_KEY = '';
   #titleScreen {
     position:absolute; inset:0; z-index:50;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:30px 20px; text-align:center;
+    padding:30px 18px; text-align:center;
     background:linear-gradient(180deg,rgba(255,130,0,.95),rgba(0,158,96,.95));
     transition:opacity .4s; overflow-y:auto;
   }
@@ -99,7 +99,7 @@ window.SUPABASE_KEY = '';
     color:var(--cream); margin-bottom:6px; text-transform:uppercase;
   }
   .title-flag {
-    display:flex; height:8px; width:90px; margin:12px auto 20px;
+    display:flex; height:8px; width:90px; margin:10px auto 18px;
     border-radius:4px; overflow:hidden;
     box-shadow:0 2px 8px rgba(0,0,0,.4);
   }
@@ -108,21 +108,29 @@ window.SUPABASE_KEY = '';
   .title-flag .f-white  { background:#FFF; }
   .title-flag .f-green  { background:#009E60; }
   .title-tag {
-    font-size:15px; color:var(--dark); background:rgba(255,255,255,.85);
-    padding:8px 18px; border-radius:999px; font-weight:bold; margin-bottom:22px;
+    font-size:15px; color:var(--dark); background:rgba(255,255,255,.88);
+    padding:8px 18px; border-radius:999px; font-weight:bold; margin-bottom:20px;
     box-shadow:0 4px 0 rgba(0,0,0,.25);
   }
+
+  /* 🆕 Rangée d'ingrédients bien visible sur l'accueil */
   .title-emoji-row {
-    font-size:30px; letter-spacing:0; margin-bottom:18px;
-    filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));
-    display:flex; align-items:center; justify-content:center; gap:6px;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    margin-bottom:18px;
+    padding:8px 12px;
+    background:rgba(26,20,16,.42);
+    border:2px solid rgba(255,255,255,.25);
+    border-radius:999px;
+    backdrop-filter:blur(4px);
+    box-shadow:0 4px 14px rgba(0,0,0,.3);
   }
   .title-emoji-row img {
-    width:36px; height:36px; object-fit:cover;
+    width:44px; height:44px; object-fit:cover;
     border-radius:50%;
-    border:2px solid #1a1410;
-    background:#fff5e1;
-    box-shadow:0 2px 4px rgba(0,0,0,.3);
+    border:3px solid #1a1410;
+    background:#fff;
+    box-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 8px rgba(255,215,0,.35);
+    display:block;
   }
   .btn-big {
     font-family:inherit; font-size:20px; font-weight:900; letter-spacing:1px;
@@ -151,7 +159,7 @@ window.SUPABASE_KEY = '';
   .btn-invite:active { transform:translateY(4px); box-shadow:0 2px 0 #1b5e20; }
   .title-best {
     margin-top:10px; font-size:13px; color:var(--dark);
-    background:rgba(255,255,255,.7); padding:6px 14px;
+    background:rgba(255,255,255,.75); padding:6px 14px;
     border-radius:999px; font-weight:bold;
   }
   .title-credit {
@@ -265,7 +273,7 @@ window.SUPABASE_KEY = '';
     padding:7px 9px; position:relative;
     box-shadow:0 4px 0 rgba(0,0,0,.25);
     display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-    gap:4px; min-height:50px; max-width:100%;
+    gap:5px; min-height:52px; max-width:100%;
   }
   .order-bubble::before {
     content:''; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
@@ -278,18 +286,18 @@ window.SUPABASE_KEY = '';
     border-right:8px solid transparent; border-bottom:8px solid var(--white);
   }
   .order-item {
-    display:flex; align-items:center; gap:2px;
-    padding:3px 7px; border-radius:8px;
+    display:flex; align-items:center; gap:3px;
+    padding:4px 8px; border-radius:8px;
     background:#F5E6C8; border:2px solid var(--dark);
-    font-size:17px; transition:all .2s;
+    font-size:18px; transition:all .2s;
   }
   .order-item.done { background:#B8F0B8; border-color:var(--green); transform:scale(1.08); }
-  .order-item .count { font-size:11px; font-weight:900; color:var(--dark); margin-left:1px; }
+  .order-item .count { font-size:12px; font-weight:900; color:var(--dark); margin-left:1px; }
   .order-item img {
-    width:18px; height:18px; object-fit:cover;
+    width:24px; height:24px; object-fit:cover;
     border-radius:50%;
-    border:1px solid #1a1410;
-    background:#fff5e1;
+    border:2px solid #1a1410;
+    background:#fff;
   }
   .patience-wrap {
     margin-top:8px; width:100%; max-width:280px;
@@ -317,8 +325,8 @@ window.SUPABASE_KEY = '';
   }
   .plate {
     display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-    gap:3px; min-height:40px; min-width:180px; max-width:100%;
-    padding:6px 12px;
+    gap:4px; min-height:44px; min-width:180px; max-width:100%;
+    padding:7px 14px;
     background:radial-gradient(circle,#FFF5E1,#E8D5A8);
     border:4px solid var(--dark); border-radius:999px;
     box-shadow:inset 0 -4px 0 rgba(0,0,0,.15), 0 4px 0 rgba(0,0,0,.25);
@@ -327,12 +335,12 @@ window.SUPABASE_KEY = '';
   .plate:empty::before {
     content:attr(data-empty); color:#8a7355; font-size:11px; font-style:italic;
   }
-  .plate-emoji { font-size:20px; animation:platePop .2s ease-out; }
+  .plate-emoji { font-size:22px; animation:platePop .2s ease-out; }
   .plate-img {
-    width:22px; height:22px; object-fit:cover;
+    width:26px; height:26px; object-fit:cover;
     border-radius:50%;
-    border:1px solid #1a1410;
-    background:#fff5e1;
+    border:2px solid #1a1410;
+    background:#fff;
     animation:platePop .2s ease-out;
   }
   @keyframes platePop { from { transform:scale(0); } to { transform:scale(1); } }
@@ -350,27 +358,29 @@ window.SUPABASE_KEY = '';
   .ingredients-grid {
     display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
   }
+  /* 🆕 Boutons ingrédients plus grands et lisibles */
   .ing-btn {
     font-family:inherit;
     flex:0 0 calc(33.333% - 6px);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:10px 4px; border-radius:12px; border:none;
-    background:linear-gradient(180deg,#FFF5E1,#E8D5A8);
+    padding:10px 4px; border-radius:14px; border:2px solid var(--dark);
+    background:linear-gradient(180deg,#FFFDF5,#FFE6B0);
     color:var(--dark); cursor:pointer;
-    box-shadow:0 4px 0 #8a7355, 0 4px 10px rgba(0,0,0,.3);
-    transition:transform .06s; min-height:62px;
+    box-shadow:0 4px 0 #8a7355, 0 4px 10px rgba(0,0,0,.35);
+    transition:transform .06s; min-height:76px;
   }
   .ing-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #8a7355; }
   .ing-btn:disabled { opacity:.4; }
-  .ing-emoji { font-size:26px; line-height:1; }
+  .ing-emoji { font-size:30px; line-height:1; }
   .ing-img {
-    width:32px; height:32px; object-fit:cover;
+    width:42px; height:42px; object-fit:cover;
     border-radius:50%;
-    border:2px solid #1a1410;
-    background:#fff5e1;
+    border:3px solid #1a1410;
+    background:#fff;
     display:block;
+    box-shadow:0 2px 4px rgba(0,0,0,.35);
   }
-  .ing-name { font-size:10px; font-weight:900; letter-spacing:.5px; margin-top:3px; text-align:center; }
+  .ing-name { font-size:11px; font-weight:900; letter-spacing:.4px; margin-top:4px; text-align:center; }
 
   #message {
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
@@ -496,13 +506,13 @@ window.SUPABASE_KEY = '';
   <button id="btnSound" class="sound-btn" aria-label="Toggle sound">🔊</button>
 
   <div id="titleScreen">
-    <div class="title-emoji-row">
-      <img src="attieke.png" alt="Attiéké" onerror="this.src='attieke.jpg'">
-      <img src="thon.png" alt="Thon" onerror="this.src='thon.jpg'">
-      <img src="piment.png" alt="Piment" onerror="this.src='piment.jpg'">
-      <img src="oignon.png" alt="Oignon" onerror="this.src='oignon.jpg'">
-      <img src="tomate.png" alt="Tomate" onerror="this.src='tomate.jpg'">
-      <img src="maggi.png" alt="Maggi">
+    <div class="title-emoji-row" id="titleIngRow">
+      <img src="attieke.png" alt="Attiéké" data-ing="attieke">
+      <img src="thon.png" alt="Thon" data-ing="thon">
+      <img src="piment.png" alt="Piment" data-ing="piment">
+      <img src="oignon.png" alt="Oignon" data-ing="oignon">
+      <img src="tomate.png" alt="Tomate" data-ing="tomate">
+      <img src="maggi.png" alt="Maggi" data-ing="maggi">
     </div>
     <div class="title-logo">GARBA RUSH</div>
     <div class="title-sub" data-i18n="title_sub">Le Garbadrome d'Abidjan</div>
@@ -984,7 +994,7 @@ function getYesterdaySeed() {
 }
 
 /* ================================================================
-   DATA — 6 ingrédients 100 % photo
+   DATA
    ================================================================ */
 const INGREDIENTS = {
   attieke: { emoji: '🍚', img: 'attieke.png' },
@@ -2166,7 +2176,7 @@ function updateTitleBest() {
       ctx.putImageData(imgData, 0, 0);
       const cleanUrl = c.toDataURL('image/png');
       INGREDIENTS.maggi.img = cleanUrl;
-      document.querySelectorAll('.title-emoji-row img[alt="Maggi"]').forEach(im => { im.src = cleanUrl; });
+      document.querySelectorAll('.title-emoji-row img[data-ing="maggi"]').forEach(im => { im.src = cleanUrl; });
       buildIngredients();
       updatePlateUI();
       if (state.currentCustomer) renderOrderBubble();
@@ -2178,13 +2188,14 @@ function updateTitleBest() {
   img.src = url;
 })();
 
-/* Recadrage automatique centré sur le bol + découpe circulaire */
+/* Recadrage automatique centré sur le bol + zoom 0.93 pour bien remplir le cercle */
 function cropCenteredSquare(url) {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
+        if (!img.naturalWidth || img.naturalWidth < 20) { resolve(null); return; }
         const w = img.naturalWidth, h = img.naturalHeight;
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
@@ -2206,7 +2217,8 @@ function cropCenteredSquare(url) {
         }
         if (maxX <= minX || maxY <= minY) { resolve(url); return; }
         const bw = maxX - minX, bh = maxY - minY;
-        const side = Math.max(bw, bh) * 1.10;
+        // Si le bounding box est minuscule ou plein cadre, on centre
+        const side = Math.max(bw, bh) * 0.93;
         const cx = minX + bw / 2, cy = minY + bh / 2;
         const sSide = Math.min(side, w, h);
         const sx = Math.max(0, Math.min(w - sSide, cx - sSide / 2));
@@ -2220,7 +2232,8 @@ function cropCenteredSquare(url) {
         octx.closePath();
         octx.clip();
         octx.drawImage(img, sx, sy, sSide, sSide, 0, 0, 256, 256);
-        resolve(out.toDataURL('image/png'));
+        const outUrl = out.toDataURL('image/png');
+        resolve(outUrl && outUrl.length > 1000 ? outUrl : url);
       } catch (e) { resolve(url); }
     };
     img.onerror = () => resolve(null);
@@ -2231,12 +2244,22 @@ function cropCenteredSquare(url) {
 function detectPhotoFor(ing, candidates, titleAlt) {
   let i = 0;
   const test = () => {
-    if (i >= candidates.length) return;
+    if (i >= candidates.length) {
+      // Aucun fichier trouvé → on garde l'emoji fallback dans les boutons
+      INGREDIENTS[ing].img = null;
+      document.querySelectorAll(`.title-emoji-row img[data-ing="${ing}"]`).forEach(im => {
+        im.outerHTML = `<span style="font-size:28px">${INGREDIENTS[ing].emoji}</span>`;
+      });
+      buildIngredients();
+      updatePlateUI();
+      if (state.currentCustomer) renderOrderBubble();
+      return;
+    }
     const candidate = candidates[i] + '?v=' + Date.now();
     cropCenteredSquare(candidate).then(cleanUrl => {
       if (!cleanUrl) { i++; test(); return; }
       INGREDIENTS[ing].img = cleanUrl;
-      document.querySelectorAll(`.title-emoji-row img[alt="${titleAlt}"]`).forEach(im => { im.src = cleanUrl; });
+      document.querySelectorAll(`.title-emoji-row img[data-ing="${ing}"]`).forEach(im => { im.src = cleanUrl; });
       buildIngredients();
       updatePlateUI();
       if (state.currentCustomer) renderOrderBubble();
@@ -2245,12 +2268,11 @@ function detectPhotoFor(ing, candidates, titleAlt) {
   test();
 }
 
-/* Thon, Tomate, Piment, Oignon, Attiéké */
+detectPhotoFor('attieke', ['attieke.png', 'attieke.jpg', 'attieke.jpeg', 'Attieke.png', 'Attieke.jpg'], 'Attiéké');
 detectPhotoFor('thon', ['thon.png', 'thon.jpg', 'thon.jpeg', 'poisson.png', 'poisson.jpg'], 'Thon');
-detectPhotoFor('tomate', ['tomate.png', 'tomate.jpg', 'tomate.jpeg'], 'Tomate');
 detectPhotoFor('piment', ['piment.png', 'piment.jpg', 'piment.jpeg'], 'Piment');
 detectPhotoFor('oignon', ['oignon.png', 'oignon.jpg', 'oignon.jpeg'], 'Oignon');
-detectPhotoFor('attieke', ['attieke.png', 'attieke.jpg', 'attieke.jpeg'], 'Attiéké');
+detectPhotoFor('tomate', ['tomate.png', 'tomate.jpg', 'tomate.jpeg'], 'Tomate');
 
 /* ================================================================
    INIT
