@@ -113,11 +113,17 @@ window.SUPABASE_KEY = '';
     box-shadow:0 4px 0 rgba(0,0,0,.25);
   }
   .title-emoji-row {
-    font-size:36px; letter-spacing:8px; margin-bottom:20px;
+    font-size:30px; letter-spacing:0; margin-bottom:18px;
     filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));
-    display:flex; align-items:center; gap:8px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
   }
-  .title-emoji-row img { width:40px; height:40px; object-fit:contain; }
+  .title-emoji-row img {
+    width:36px; height:36px; object-fit:cover;
+    border-radius:50%;
+    border:2px solid #1a1410;
+    background:#fff5e1;
+    box-shadow:0 2px 4px rgba(0,0,0,.3);
+  }
   .btn-big {
     font-family:inherit; font-size:20px; font-weight:900; letter-spacing:1px;
     padding:18px 44px; border-radius:16px; border:none; cursor:pointer;
@@ -279,7 +285,12 @@ window.SUPABASE_KEY = '';
   }
   .order-item.done { background:#B8F0B8; border-color:var(--green); transform:scale(1.08); }
   .order-item .count { font-size:11px; font-weight:900; color:var(--dark); margin-left:1px; }
-  .order-item img { width:18px; height:18px; object-fit:contain; }
+  .order-item img {
+    width:18px; height:18px; object-fit:cover;
+    border-radius:50%;
+    border:1px solid #1a1410;
+    background:#fff5e1;
+  }
   .patience-wrap {
     margin-top:8px; width:100%; max-width:280px;
     height:11px; background:rgba(0,0,0,.3);
@@ -318,7 +329,10 @@ window.SUPABASE_KEY = '';
   }
   .plate-emoji { font-size:20px; animation:platePop .2s ease-out; }
   .plate-img {
-    width:22px; height:22px; object-fit:contain;
+    width:22px; height:22px; object-fit:cover;
+    border-radius:50%;
+    border:1px solid #1a1410;
+    background:#fff5e1;
     animation:platePop .2s ease-out;
   }
   @keyframes platePop { from { transform:scale(0); } to { transform:scale(1); } }
@@ -349,7 +363,13 @@ window.SUPABASE_KEY = '';
   .ing-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #8a7355; }
   .ing-btn:disabled { opacity:.4; }
   .ing-emoji { font-size:26px; line-height:1; }
-  .ing-img { width:32px; height:32px; object-fit:contain; display:block; }
+  .ing-img {
+    width:32px; height:32px; object-fit:cover;
+    border-radius:50%;
+    border:2px solid #1a1410;
+    background:#fff5e1;
+    display:block;
+  }
   .ing-name { font-size:10px; font-weight:900; letter-spacing:.5px; margin-top:3px; text-align:center; }
 
   #message {
@@ -476,7 +496,14 @@ window.SUPABASE_KEY = '';
   <button id="btnSound" class="sound-btn" aria-label="Toggle sound">🔊</button>
 
   <div id="titleScreen">
-    <div class="title-emoji-row">🍚🐟🌶️🍅<img src="maggi.png" alt="Maggi"></div>
+    <div class="title-emoji-row">
+      <img src="attieke.png" alt="Attiéké" onerror="this.src='attieke.jpg'">
+      <img src="thon.png" alt="Thon" onerror="this.src='thon.jpg'">
+      <img src="piment.png" alt="Piment" onerror="this.src='piment.jpg'">
+      <img src="oignon.png" alt="Oignon" onerror="this.src='oignon.jpg'">
+      <img src="tomate.png" alt="Tomate" onerror="this.src='tomate.jpg'">
+      <img src="maggi.png" alt="Maggi">
+    </div>
     <div class="title-logo">GARBA RUSH</div>
     <div class="title-sub" data-i18n="title_sub">Le Garbadrome d'Abidjan</div>
     <div class="title-flag">
@@ -649,6 +676,7 @@ const I18N = {
     ing_attieke: 'Attiéké',
     ing_thon: 'Thon',
     ing_piment: 'Piment',
+    ing_oignon: 'Oignon',
     ing_tomate: 'Tomate',
     ing_maggi: 'Cube Maggi',
     msg_too_much: 'Trop !',
@@ -756,6 +784,7 @@ const I18N = {
     ing_attieke: 'Attiéké',
     ing_thon: 'Tuna',
     ing_piment: 'Chili',
+    ing_oignon: 'Onion',
     ing_tomate: 'Tomato',
     ing_maggi: 'Maggi cube',
     msg_too_much: 'Too much!',
@@ -924,7 +953,7 @@ function setLanguage(lang) {
 }
 
 /* ================================================================
-   RNG — seeded pour défi du jour
+   RNG
    ================================================================ */
 let _rand = Math.random;
 function rnd() { return _rand(); }
@@ -955,19 +984,24 @@ function getYesterdaySeed() {
 }
 
 /* ================================================================
-   DATA — Maggi utilise la photo maggi.png
+   DATA — 6 ingrédients 100 % photo
    ================================================================ */
 const INGREDIENTS = {
-  attieke: { emoji: '🍚' },
-  thon:    { emoji: '🐟' },
-  piment:  { emoji: '🌶️' },
-  tomate:  { emoji: '🍅' },
+  attieke: { emoji: '🍚', img: 'attieke.png' },
+  thon:    { emoji: '🐟', img: 'thon.png' },
+  piment:  { emoji: '🌶️', img: 'piment.png' },
+  oignon:  { emoji: '🧅', img: 'oignon.png' },
+  tomate:  { emoji: '🍅', img: 'tomate.png' },
   maggi:   { emoji: '🟨', img: 'maggi.png' },
 };
-const ING_ORDER = ['attieke', 'thon', 'piment', 'tomate', 'maggi'];
+const ING_ORDER = ['attieke', 'thon', 'piment', 'oignon', 'tomate', 'maggi'];
 const ING_NAME_KEYS = {
-  attieke: 'ing_attieke', thon: 'ing_thon', piment: 'ing_piment',
-  tomate: 'ing_tomate', maggi: 'ing_maggi',
+  attieke: 'ing_attieke',
+  thon: 'ing_thon',
+  piment: 'ing_piment',
+  oignon: 'ing_oignon',
+  tomate: 'ing_tomate',
+  maggi: 'ing_maggi',
 };
 
 const QUARTIERS = [
@@ -1611,9 +1645,10 @@ function buildIngredients() {
 function generateOrder(d) {
   const order = { attieke: 1 };
   const n = Math.min(4, 1 + Math.floor(d / 2) + (rnd() < .5 ? 1 : 0));
-  const pool = shuffle(['thon', 'piment', 'tomate', 'maggi']);
+  const pool = shuffle(['thon', 'piment', 'oignon', 'tomate', 'maggi']);
   pool.slice(0, n).forEach(k => order[k] = 1);
   if (d >= 2 && order.thon && rnd() < .35) order.thon = 2;
+  if (d >= 3 && order.oignon && rnd() < .25) order.oignon = 2;
   if (d >= 4 && order.piment && rnd() < .3) order.piment = 2;
   return order;
 }
@@ -2077,22 +2112,10 @@ function updateTitleBest() {
 }
 
 /* ================================================================
-   INIT
+   TRAITEMENT DES IMAGES
    ================================================================ */
-currentLang = detectLanguage();
-loadSoundPref();
-initTelegram();
-applyI18n();
-checkEarlyPlayerOnLoad();
-captureReferralOnOpen();
-renderCountdown();
-updateDailyInfo();
-setInterval(renderCountdown, 60000);
-updateTitleBest();
-activateLeaderboardIfReady();
-  /* ================================================================
-   SUPPRESSION AUTO DU FOND BLANC DE MAGGI
-   ================================================================ */
+
+/* Nettoie le fond blanc de Maggi */
 (function cleanMaggiBackground() {
   const url = 'maggi.png?v=' + Date.now();
   const img = new Image();
@@ -2114,7 +2137,6 @@ activateLeaderboardIfReady();
         return d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232;
       };
 
-      // Remplit uniquement le blanc extérieur (ne touche pas le dessus argenté du cube)
       while (stack.length) {
         const idx = stack.pop();
         if (idx < 0 || idx >= w * h || visited[idx]) continue;
@@ -2129,7 +2151,6 @@ activateLeaderboardIfReady();
         if (y < h - 1) stack.push(idx + w);
       }
 
-      // Adoucit les contours blancs restants (1 px)
       for (let y = 1; y < h - 1; y++) {
         for (let x = 1; x < w - 1; x++) {
           const idx = y * w + x;
@@ -2144,10 +2165,8 @@ activateLeaderboardIfReady();
 
       ctx.putImageData(imgData, 0, 0);
       const cleanUrl = c.toDataURL('image/png');
-
       INGREDIENTS.maggi.img = cleanUrl;
-      const titleImg = document.querySelector('.title-emoji-row img');
-      if (titleImg) titleImg.src = cleanUrl;
+      document.querySelectorAll('.title-emoji-row img[alt="Maggi"]').forEach(im => { im.src = cleanUrl; });
       buildIngredients();
       updatePlateUI();
       if (state.currentCustomer) renderOrderBubble();
@@ -2158,6 +2177,95 @@ activateLeaderboardIfReady();
   img.onerror = () => console.warn('Impossible de charger maggi.png');
   img.src = url;
 })();
+
+/* Recadrage automatique centré sur le bol + découpe circulaire */
+function cropCenteredSquare(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const i = (y * w + x) * 4;
+            const r = data[i], g = data[i+1], b = data[i+2];
+            if (r < 225 || g < 225 || b < 225) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX <= minX || maxY <= minY) { resolve(url); return; }
+        const bw = maxX - minX, bh = maxY - minY;
+        const side = Math.max(bw, bh) * 1.10;
+        const cx = minX + bw / 2, cy = minY + bh / 2;
+        const sSide = Math.min(side, w, h);
+        const sx = Math.max(0, Math.min(w - sSide, cx - sSide / 2));
+        const sy = Math.max(0, Math.min(h - sSide, cy - sSide / 2));
+
+        const out = document.createElement('canvas');
+        out.width = 256; out.height = 256;
+        const octx = out.getContext('2d');
+        octx.beginPath();
+        octx.arc(128, 128, 126, 0, Math.PI * 2);
+        octx.closePath();
+        octx.clip();
+        octx.drawImage(img, sx, sy, sSide, sSide, 0, 0, 256, 256);
+        resolve(out.toDataURL('image/png'));
+      } catch (e) { resolve(url); }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+function detectPhotoFor(ing, candidates, titleAlt) {
+  let i = 0;
+  const test = () => {
+    if (i >= candidates.length) return;
+    const candidate = candidates[i] + '?v=' + Date.now();
+    cropCenteredSquare(candidate).then(cleanUrl => {
+      if (!cleanUrl) { i++; test(); return; }
+      INGREDIENTS[ing].img = cleanUrl;
+      document.querySelectorAll(`.title-emoji-row img[alt="${titleAlt}"]`).forEach(im => { im.src = cleanUrl; });
+      buildIngredients();
+      updatePlateUI();
+      if (state.currentCustomer) renderOrderBubble();
+    });
+  };
+  test();
+}
+
+/* Thon, Tomate, Piment, Oignon, Attiéké */
+detectPhotoFor('thon', ['thon.png', 'thon.jpg', 'thon.jpeg', 'poisson.png', 'poisson.jpg'], 'Thon');
+detectPhotoFor('tomate', ['tomate.png', 'tomate.jpg', 'tomate.jpeg'], 'Tomate');
+detectPhotoFor('piment', ['piment.png', 'piment.jpg', 'piment.jpeg'], 'Piment');
+detectPhotoFor('oignon', ['oignon.png', 'oignon.jpg', 'oignon.jpeg'], 'Oignon');
+detectPhotoFor('attieke', ['attieke.png', 'attieke.jpg', 'attieke.jpeg'], 'Attiéké');
+
+/* ================================================================
+   INIT
+   ================================================================ */
+currentLang = detectLanguage();
+loadSoundPref();
+initTelegram();
+applyI18n();
+checkEarlyPlayerOnLoad();
+captureReferralOnOpen();
+renderCountdown();
+updateDailyInfo();
+setInterval(renderCountdown, 60000);
+updateTitleBest();
+activateLeaderboardIfReady();
 </script>
 </body>
 </html>
