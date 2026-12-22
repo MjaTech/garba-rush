@@ -1226,19 +1226,20 @@ function triggerGameOver() {
 // 9. LEADERBOARD SUPABASE
 // ==========================================
 async function submitScoreToSupabase() {
-  if (!isSupabaseReady() || !telegramUserIdNum) return;
+  if (!isSupabaseReady() || !tg || !tg.initData) return;
   try {
     const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-    await supabaseClient.from('leaderboard').insert({
-      telegram_id: telegramUserIdNum,
-      username: tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username || null,
-      first_name: tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name || playerName,
-      quartier_reached: dist.name,
-      total_score: Math.max(0, Math.min(9999999, Math.round(state.score))),
-      clients_served: Math.round(state.totalClientsServed),
-      best_combo: Math.round(state.maxCombo),
-      early_player: isEarlyPlayer()
+    const { error } = await supabaseClient.functions.invoke('submit-score', {
+      body: {
+        initData: tg.initData,
+        score: Math.round(state.score),
+        clients: state.totalClientsServed,
+        combo: state.maxCombo,
+        district: dist.name,
+        early: isEarlyPlayer()
+      }
     });
+    if (error) console.warn('submit score:', error);
   } catch (e) { console.warn('submit score:', e); }
 }
 
