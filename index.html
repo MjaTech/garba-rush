@@ -6,12 +6,12 @@
 <title>GARBA RUSH — Le Garbadrome d'Abidjan</title>
 
 <!-- SÉCURITÉ : CSP -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdn.jsdelivr.net; -src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co;">
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<style>
+<>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; height: 100%; }
 body {
@@ -167,7 +167,7 @@ body {
   margin-top: -10px; position: relative; z-index: 2;
   border: 2px solid #000;
 }
-.client-quote { font-style: italic; font-weight: bold; color: #1a120a; margin: 12px 0; font-size: 15px; }
+.client-quote { font-: italic; font-weight: bold; color: #1a120a; margin: 12px 0; font-size: 15px; }
 
 .order-bar {
   background: #fff8f0; border: 2px solid #000; border-radius: 16px;
@@ -211,7 +211,7 @@ body {
   display: flex; align-items: center; justify-content: center;
   gap: 8px; flex-wrap: wrap; padding: 10px; position: relative;
 }
-.plate-placeholder { color: #999; font-style: italic; font-size: 14px; }
+.plate-placeholder { color: #999; font-: italic; font-size: 14px; }
 .plate-mini {
   width: 44px; height: 44px; border-radius: 50%;
   background: #fff; border: 2px solid var(--accent-gold); overflow: hidden;
@@ -516,7 +516,7 @@ body {
     .ing-card span {
       font-size: 10px !important;
     }
-</style>
+</>
 </head>
 <body>
 
@@ -578,10 +578,10 @@ body {
   <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
   <div class="plate-zone">
     <span class="plate-placeholder" id="plate-contents-placeholder" data-i18n="emptyPlate">🍽️ Assiette vide</span>
-    <div id="plate-contents" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;"></div>
+    <div id="plate-contents" ="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;"></div>
   </div>
   <button class="trash-btn" onclick="clearPlate()" data-i18n="trash">🗑️ Vider</button>
-  <div style="text-align:center; font-weight:bold; color:#1a120a; margin-bottom:6px;" data-i18n="yourPlate">TON PLAT</div>
+  <div ="text-align:center; font-weight:bold; color:#1a120a; margin-bottom:6px;" data-i18n="yourPlate">TON PLAT</div>
   <div class="skyline" id="skyline"></div>
   <div class="ingredients-grid" id="ingredients-grid"></div>
 </div>
@@ -593,11 +593,11 @@ body {
   <div class="big-score" id="vic-score">0 FCFA</div>
   <p class="stat-line"><span data-i18n="pointsEarned">🪙 Gains points</span> : <strong id="vic-garba">+0 pts</strong></p>
   <p class="stat-line"><span data-i18n="bestCombo">Meilleur combo</span> : <strong id="vic-combo">x1</strong></p>
-  <p style="margin-top:24px; font-weight:bold; color:var(--accent-gold);" data-i18n="chooseBonus">🎁 Choisis un bonus pour la suite</p>
+  <p ="margin-top:24px; font-weight:bold; color:var(--accent-gold);" data-i18n="chooseBonus">🎁 Choisis un bonus pour la suite</p>
   <button class="bonus-btn" id="bonus-patience" onclick="selectBonus('patience')" data-i18n="bonusPatience">❤️ +2s patience client</button>
   <button class="bonus-btn" id="bonus-tips" onclick="selectBonus('tips')" data-i18n="bonusTips">💰 +25% pourboires FCFA</button>
   <button class="bonus-btn" id="bonus-auto" onclick="selectBonus('auto')" data-i18n="bonusAuto">🍚 Attiéké déjà servi</button>
-  <button class="btn btn-play" style="margin-top:20px;" onclick="nextDistrict()" data-i18n="nextDistrict">Quartier suivant →</button>
+  <button class="btn btn-play" ="margin-top:20px;" onclick="nextDistrict()" data-i18n="nextDistrict">Quartier suivant →</button>
   <button class="btn btn-secondary" onclick="shareScoreCard()" data-i18n="shareScore">📸 Partager mon score</button>
 </div>
 
@@ -609,7 +609,7 @@ body {
   <p class="stat-line"><span data-i18n="pointsEarned">🪙 Gains points</span> : <strong id="go-garba">+0 pts</strong></p>
   <p class="stat-line"><span data-i18n="districtReached">Quartier atteint</span> : <strong id="go-district">Yopougon</strong></p>
   <p class="stat-line"><span data-i18n="clientsServed">Clients servis</span> : <strong id="go-clients">0</strong></p>
-  <button class="btn btn-play" style="margin-top:20px;" onclick="startGame(false)" data-i18n="replay">↻ Rejouer</button>
+  <button class="btn btn-play" ="margin-top:20px;" onclick="startGame(false)" data-i18n="replay">↻ Rejouer</button>
   <button class="btn btn-secondary" onclick="shareScoreCard()" data-i18n="shareScore">📸 Partager mon score</button>
   <button class="btn btn-secondary" onclick="showScreen('screen-home')" data-i18n="backHome">🏠 Accueil</button>
 </div>
@@ -618,8 +618,8 @@ body {
 <div class="screen" id="screen-leaderboard">
   <div class="big-title green" data-i18n="lbTitle">🏆 CLASSEMENT MONDIAL</div>
   <p class="stat-line" data-i18n="lbSub">Top Garba-Men (points)</p>
-  <div id="lb-list" style="margin-top:16px;"></div>
-  <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')" data-i18n="back">← Retour</button>
+  <div id="lb-list" ="margin-top:16px;"></div>
+  <button class="btn btn-secondary" ="margin-top:20px;" onclick="showScreen('screen-home')" data-i18n="back">← Retour</button>
 </div>
 
 <script>
@@ -643,7 +643,7 @@ const tg = window.Telegram?.WebApp;
   tg.ready();
   tg.expand();
   if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-  document.documentElement.style.height = (tg.viewportStableHeight || window.innerHeight) + 'px';
+  document.documentElement..height = (tg.viewportStableHeight || window.innerHeight) + 'px';
 }
 
 /* ============================================================
@@ -811,7 +811,7 @@ let garbaPoints = parseInt(localStorage.getItem('garba_airdrop_points') || '0', 
 function showFloatingText(text, color = '#ffbe0b') {
   const el = document.createElement('div');
   el.className = 'float-msg';
-  el.style.color = color;
+  el..color = color;
   el.textContent = escapeHTML(text);
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 800);
@@ -904,7 +904,7 @@ function renderSkyline() {
   const s = document.getElementById('skyline'); if (!s) return;
   s.innerHTML = '';
   const heights = [40,60,35,55,70,45,65,50,75,40,60,55,45,65,50];
-  heights.forEach(h => { const b = document.createElement('span'); b.style.height = h + 'px'; s.appendChild(b); });
+  heights.forEach(h => { const b = document.createElement('span'); b..height = h + 'px'; s.appendChild(b); });
 }
 function refreshWalletUI() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -1007,7 +1007,7 @@ function startClientTimer() {
   state.timerInterval = setInterval(() => {
     state.timeLeft -= 0.1;
     const pct = Math.max(0, (state.timeLeft / state.maxTime) * 100);
-    fill.style.width = pct + '%';
+    fill..width = pct + '%';
     // 🆕 Timer URGENT : clignote + tremble sous 20%
     if (pct < 20) {
       if (!fill.classList.contains('urgent')) {
@@ -1016,7 +1016,7 @@ function startClientTimer() {
       }
     } else {
       fill.classList.remove('urgent');
-      fill.style.background = pct > 50 ? 'var(--accent-green)' : 'var(--accent-gold)';
+      fill..background = pct > 50 ? 'var(--accent-green)' : 'var(--accent-gold)';
     }
     if (state.timeLeft <= 0) { clearInterval(state.timerInterval); handleClientFail(); }
   }, 100);
@@ -1038,8 +1038,8 @@ function renderOrderAndPlate() {
   const plateEl = document.getElementById('plate-contents');
   const ph = document.getElementById('plate-contents-placeholder');
   plateEl.innerHTML = '';
-  if (state.currentPlate.length === 0) { ph.style.display = 'inline'; return; }
-  ph.style.display = 'none';
+  if (state.currentPlate.length === 0) { ph..display = 'inline'; return; }
+  ph..display = 'none';
   state.currentPlate.forEach(ingId => {
     const ing = INGREDIENTS.find(i => i.id === ingId);
     const item = document.createElement('div');
@@ -1188,17 +1188,17 @@ async function submitScoreToSupabase() {
    ============================================================ */
 async function showLeaderboard() {
   const list = document.getElementById('lb-list');
-  list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
+  list.innerHTML = '<div ="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
   showScreen('screen-leaderboard');
   if (!isSupabaseReady()) {
     list.innerHTML = `<div class="lb-row me"><span>🏅 ${escapeHTML(playerName)} (toi)</span><span class="score">${garbaPoints.toLocaleString('fr-FR')} pts</span></div>
-      <p style="font-size:11px; color:#d4bfa8; margin-top:12px; text-align:center;">Classement mondial bientôt disponible.</p>`;
+      <p ="font-size:11px; color:#d4bfa8; margin-top:12px; text-align:center;">Classement mondial bientôt disponible.</p>`;
     return;
   }
   try {
     const { data, error } = await supabaseClient.from('leaderboard').select('*').order('total_score', { ascending: false }).limit(50);
     if (error || !data || !data.length) {
-      list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Aucun score encore. Sois le premier !</div>';
+      list.innerHTML = '<div ="text-align:center; padding:20px; color:#d4bfa8;">Aucun score encore. Sois le premier !</div>';
       return;
     }
     const best = {};
@@ -1216,7 +1216,7 @@ async function showLeaderboard() {
       list.appendChild(row);
     });
   } catch(e) {
-    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
+    list.innerHTML = '<div ="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
   }
 }
 
@@ -1238,24 +1238,24 @@ function shareScoreCard() {
   const ctx = canvas.getContext('2d');
   const bg = ctx.createLinearGradient(0,0,0,900);
   bg.addColorStop(0,'#ff7e00'); bg.addColorStop(0.55,'#2b1a0e'); bg.addColorStop(1,'#140d07');
-  ctx.fillStyle = bg; ctx.fillRect(0,0,720,900);
-  ctx.strokeStyle = '#ffbe0b'; ctx.lineWidth = 12; ctx.strokeRect(24,24,672,852);
+  ctx.fill = bg; ctx.fillRect(0,0,720,900);
+  ctx.stroke = '#ffbe0b'; ctx.lineWidth = 12; ctx.strokeRect(24,24,672,852);
   let grade = "APPRENTI GARBA-MAN 🥄";
   if (state.score >= 15000) grade = "PDG NATIONAL DU GARBA 👑";
   else if (state.score >= 7500) grade = "MAÎTRE DU GARBADROME 🔥";
   else if (state.score >= 2500) grade = "CHEF DE YOPOUGON 💪";
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center'; ctx.fill = '#fff';
   ctx.font = 'bold 50px sans-serif'; ctx.fillText('GARBA RUSH 🇨🇮', 360, 115);
   ctx.font = '26px sans-serif'; ctx.fillText("Le Garbadrome d'Abidjan", 360, 160);
-  ctx.fillStyle = '#4ade80'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(grade, 360, 240);
-  ctx.fillStyle = '#ffbe0b'; ctx.font = 'bold 74px sans-serif'; ctx.fillText(`${state.score.toLocaleString('fr-FR')} FCFA`, 360, 355);
-  ctx.fillStyle = '#4ade80'; ctx.font = 'bold 36px sans-serif'; ctx.fillText(`+${state.runGarbaEarned.toLocaleString('fr-FR')} points gagnés`, 360, 415);
-  ctx.fillStyle = '#fff8f0'; ctx.font = '28px sans-serif';
+  ctx.fill = '#4ade80'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(grade, 360, 240);
+  ctx.fill = '#ffbe0b'; ctx.font = 'bold 74px sans-serif'; ctx.fillText(`${state.score.toLocaleString('fr-FR')} FCFA`, 360, 355);
+  ctx.fill = '#4ade80'; ctx.font = 'bold 36px sans-serif'; ctx.fillText(`+${state.runGarbaEarned.toLocaleString('fr-FR')} points gagnés`, 360, 415);
+  ctx.fill = '#fff8f0'; ctx.font = '28px sans-serif';
   ctx.fillText(`👤 Joueur : ${playerName}`, 360, 495);
   ctx.fillText(`📍 Quartier : ${dist}`, 360, 545);
   ctx.fillText(`🍽️ Clients : ${state.totalClientsServed} • Combo x${state.maxCombo}`, 360, 595);
-  ctx.fillStyle = '#ffbe0b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('Peux-tu battre mon record au Garbadrome ?', 360, 745);
-  ctx.fillStyle = '#cbb6a2'; ctx.font = '22px sans-serif'; ctx.fillText('GarbaCoin ($GARBA) • Abidjan', 360, 795);
+  ctx.fill = '#ffbe0b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('Peux-tu battre mon record au Garbadrome ?', 360, 745);
+  ctx.fill = '#cbb6a2'; ctx.font = '22px sans-serif'; ctx.fillText('GarbaCoin ($GARBA) • Abidjan', 360, 795);
   canvas.toBlob(async (blob) => {
     const file = new File([blob], 'score-garba-rush.png', { type: 'image/png' });
     const text = `🔥 J'ai encaissé ${state.score} FCFA (+${state.runGarbaEarned} pts) sur GARBA RUSH à ${dist} ! 🇨🇮🍽️`;
@@ -1274,7 +1274,7 @@ function shareScoreCard() {
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Garba Rush init...');
   if (!tg) {
-    document.body.innerHTML = '<h2 style="color:#e63946; text-align:center; padding:40px; font-family:sans-serif;">⚠️ Ouvre ce jeu depuis Telegram (@GarbaRushGame_bot)</h2>';
+    document.body.innerHTML = '<h2 ="color:#e63946; text-align:center; padding:40px; font-family:sans-serif;">⚠️ Ouvre ce jeu depuis Telegram (@GarbaRushGame_bot)</h2>';
     return;
   }
   try {
@@ -1291,9 +1291,26 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('✅ Prêt !');
   } catch(e) {
     console.error('💥 Erreur init:', e);
-    document.body.innerHTML = `<div style="color:#e63946; text-align:center; padding:40px;"><h3>💥 Erreur</h3><p>${escapeHTML(e.message)}</p></div>`;
+    document.body.innerHTML = `<div ="color:#e63946; text-align:center; padding:40px;"><h3>💥 Erreur</h3><p>${escapeHTML(e.message)}</p></div>`;
   }
 });
+      /* === DÉGAGER L'AVATAR DU CLIENT SOUS LA BARRE DU HAUT === */
+    #screen-game {
+      padding-top: 12px !important;
+      justify-content: space-between !important;
+    }
+
+    .client-stage {
+      justify-content: flex-start !important;
+      padding-top: 4px !important;
+      gap: 4px !important;
+    }
+
+    .avatar-circle {
+      display: flex !important;
+      margin-top: 0 !important;
+      z-index: 5 !important;
+    }
 </script>
 </body>
 </html>
