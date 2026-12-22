@@ -1001,202 +1001,29 @@ function renderIngredientsGrid() {
 }
 
 // ==========================================
-// 7. BOUCLE DE JEU
+// 7. BOUCLE DE JEU (Mise à jour du démarrage)
 // ==========================================
-function startGame(isDaily = false) {
-  clearInterval(state.timerInterval);
-  state = {
-    score: 0, runGarbaEarned: 0, combo: 1, maxCombo: 1, lives: 3,
-    districtIdx: 0, clientsInDistrict: 0, totalClientsServed: 0,
-    isDaily, selectedBonus: 'patience',
-    bonusPatience: 0, bonusTipMult: 1, autoAttieke: false,
-    currentOrder: [], currentPlate: [], currentClient: null,
-    timeLeft: 13, maxTime: 13, timerInterval: null
-  };
-  _dailyRng = isDaily ? makeSeededRng(getDailySeed()) : null;
-
-  renderIngredientsGrid();
-  showScreen('screen-game');
-  startGameSession();
-  updateHUD();
-  spawnNextClient();
-}
-
-function updateHUD() {
-  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-  document.getElementById('hud-district').textContent = state.isDaily ? '🔥 DÉFI' : dist.name;
-  document.getElementById('hud-score').textContent = `${state.score.toLocaleString('fr-FR')} F`;
-  document.getElementById('hud-combo').textContent = `x${state.combo}`;
-  document.getElementById('hud-clients').textContent = `${state.clientsInDistrict}/${dist.target}`;
-  document.getElementById('hud-lives').textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(3 - state.lives);
-  document.getElementById('rush-banner').classList.toggle('active', state.combo >= 4);
-}
-
-function generateOrder() {
-  const order = ['attieke', 'poisson'];
-  const extras = ['piment', 'oignon', 'tomate', 'maggi'];
-
-  if (state.isDaily) {
-    // Défi du jour : commande fixe + extras déterministes
-    const shuffled = currentShuffle(extras);
-    order.push(shuffled[0], shuffled[1], shuffled[2]);
-    return order;
-  }
-
-  const count = Math.min(3, 1 + Math.floor(currentRnd() * (2 + Math.floor(state.districtIdx / 2))));
-  const shuffled = currentShuffle(extras);
-  for (let i = 0; i < count; i++) order.push(shuffled[i]);
-  return order;
-}
-
-function spawnNextClient() {
-  clearInterval(state.timerInterval);
-  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-  state.currentClient = currentRand(CLIENTS);
-  state.currentOrder = generateOrder();
-  state.currentPlate = state.autoAttieke ? ['attieke'] : [];
-
-  document.getElementById('client-avatar').textContent = state.currentClient.avatar;
-  document.getElementById('client-name').textContent = state.currentClient.name;
-  document.getElementById('client-vip').style.display = state.currentClient.vip ? 'inline' : 'none';
-  document.getElementById('client-quote').textContent = state.currentClient.quote;
-
-  state.maxTime = dist.baseTime + state.bonusPatience - (state.currentClient.vip ? 1 : 0);
-  state.timeLeft = state.maxTime;
-
-  renderOrderAndPlate();
-  startClientTimer();
-}
-
-function startClientTimer() {
-  const fill = document.getElementById('timer-fill');
-  state.timerInterval = setInterval(() => {
-    state.timeLeft -= 0.1;
-    const pct = Math.max(0, (state.timeLeft / state.maxTime) * 100);
-    fill.style.width = `${pct}%`;
-    if (pct > 50) fill.style.background = 'var(--accent-green)';
-    else if (pct > 25) fill.style.background = 'var(--accent-gold)';
-    else fill.style.background = 'var(--accent-red)';
-
-    if (state.timeLeft <= 0) {
-      clearInterval(state.timerInterval);
-      handleClientFail();
-    }
-  }, 100);
-}
-
-function renderOrderAndPlate() {
-  const orderEl = document.getElementById('order-items');
-  orderEl.innerHTML = '';
-  const plateCopy = [...state.currentPlate];
-
-  state.currentOrder.forEach(ingId => {
-    const ing = INGREDIENTS.find(i => i.id === ingId);
-    const matchIdx = plateCopy.indexOf(ingId);
-    const isDone = matchIdx !== -1;
-    if (isDone) plateCopy.splice(matchIdx, 1);
-
-    const chip = document.createElement('div');
-    chip.className = `bubble-item ${isDone ? 'done' : ''}`;
-    chip.innerHTML = `<img src="${ing.img}" alt="${ing.nameFr}">`;
-    orderEl.appendChild(chip);
-  });
-
-  const plateEl = document.getElementById('plate-contents');
-  plateEl.innerHTML = '';
-  if (state.currentPlate.length === 0) {
-    plateEl.innerHTML = `<span class="plate-placeholder">${i18n[currentLang].emptyPlate}</span>`;
-    return;
-  }
-  state.currentPlate.forEach(ingId => {
-    const ing = INGREDIENTS.find(i => i.id === ingId);
-    const item = document.createElement('div');
-    item.className = 'plate-mini';
-    item.innerHTML = `<img src="${ing.img}" alt="${ing.nameFr}">`;
-    plateEl.appendChild(item);
-  });
-}
-
-function addIngredient(ingId) {
-  const neededCount = state.currentOrder.filter(x => x === ingId).length;
-  const currentCount = state.currentPlate.filter(x => x === ingId).length;
-
-  if (neededCount === 0 || currentCount >= neededCount) {
-    GarbaAudio.error();
-    state.combo = 1;
-    state.timeLeft = Math.max(0.5, state.timeLeft - 2);
-    showFloatingText('❌ -2s', '#e63946');
-    updateHUD();
+function startGameSession() {
+  if (!tg || !tg.initDataUnsafe?.user?.id) {
+    console.warn("Impossible de démarrer une session : utilisateur Telegram non identifié.");
     return;
   }
 
-  if (ingId === 'poisson') GarbaAudio.sizzle();
-  else GarbaAudio.pop();
+  // Génère un ID de session unique pour cette partie
+  garbaSessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+  const telegramId = tg.initDataUnsafe.user.id;
 
-  state.currentPlate.push(ingId);
-  renderOrderAndPlate();
-
-  if (state.currentPlate.length === state.currentOrder.length) completeOrder();
-}
-
-function clearPlate() {
-  GarbaAudio.pop();
-  state.currentPlate = state.autoAttieke ? ['attieke'] : [];
-  renderOrderAndPlate();
-}
-
-function completeOrder() {
-  clearInterval(state.timerInterval);
-  GarbaAudio.cash();
-
-  const rushMult = state.combo >= 4 ? 2 : 1;
-  const vipMult = state.currentClient.vip ? 1.5 : 1;
-  const earnedFCFA = Math.round((500 + state.combo * 100) * vipMult * rushMult * state.bonusTipMult);
-  const earnedTokens = Math.round(earnedFCFA * FCFA_TO_GARBA_RATE);
-
-  state.score += earnedFCFA;
-  state.runGarbaEarned += earnedTokens;
-  garbaPoints += earnedTokens;
-
-  state.combo += 1;
-  if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-  state.clientsInDistrict += 1;
-  state.totalClientsServed += 1;
-
-  saveProgress();
-  showFloatingText(`+${earnedFCFA} F (+${earnedTokens} pts)`, '#4ade80');
-  updateHUD();
-
-  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-  if (state.clientsInDistrict >= dist.target) {
-    setTimeout(triggerDistrictVictory, 450);
-  } else {
-    setTimeout(spawnNextClient, 350);
+  // Notifie l'Edge Function du début de la partie (si ta fonction gère l'action 'start')
+  if (isSupabaseReady()) {
+    supabaseClient.functions.invoke('submit-score', {
+      body: {
+        action: 'start',
+        telegramId: telegramId,
+        sessionId: garbaSessionId
+      }
+    }).catch(e => console.warn('Erreur lors du signalement du début de session:', e));
   }
 }
-
-function handleClientFail() {
-  GarbaAudio.error();
-  state.lives -= 1;
-  state.combo = 1;
-  updateHUD();
-  showFloatingText('😡 Trop lent !', '#e63946');
-
-  if (state.lives <= 0) {
-    setTimeout(triggerGameOver, 500);
-  } else {
-    setTimeout(spawnNextClient, 450);
-  }
-}
-
-function saveProgress() {
-  if (state.score > bestScore) {
-    bestScore = state.score;
-    localStorage.setItem('garba_best_score', bestScore.toString());
-  }
-  localStorage.setItem('garba_airdrop_points', garbaPoints.toString());
-}
-
 // ==========================================
 // 8. VICTOIRE, BONUS & GAME OVER
 // ==========================================
@@ -1243,86 +1070,53 @@ function triggerGameOver() {
   // 🆕 Soumission du score à Supabase
   submitScoreToSupabase();
 }
-
 // ==========================================
-// 9. LEADERBOARD SUPABASE
+// 9. LEADERBOARD & SOUMISSION DE SCORE SUPABASE
 // ==========================================
 async function submitScoreToSupabase() {
-  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) return;
-  try {
-    const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
-      body: {
-        action: 'submit',
-        sessionId: garbaSessionId,
-        initData: tg.initData,
-        total_score: Math.round(state.score),
-        clients_served: state.totalClientsServed,
-        best_combo: state.maxCombo,
-        quartier_reached: dist.name,
-        early_player: isEarlyPlayer()
-      }
-    });
-    if (error) {
-      console.warn('submit score:', error);
-    } else {
-      garbaSessionId = null; // évite toute double soumission
-    }
-  } catch (e) { console.warn('submit score:', e); }
-}
-
-async function showLeaderboard() {
-  const list = document.getElementById('lb-list');
-  list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
-  showScreen('screen-leaderboard');
-
-  if (!isSupabaseReady()) {
-    // Fallback : affiche ton score local seulement
-    list.innerHTML = `<div class="lb-row me">
-      <span>🏅 ${playerName} (toi)</span>
-      <strong style="color:#4ade80;">${garbaPoints.toLocaleString('fr-FR')} pts</strong>
-    </div>
-    <p style="font-size:11px; color:#d4bfa8; margin-top:12px;">
-      Classement mondial bientôt disponible.
-    </p>`;
+  // Vérifie que Supabase est prêt, que Telegram est chargé, et qu'on a un ID de session
+  if (!isSupabaseReady() || !tg || !garbaSessionId) {
+    console.warn("Soumission annulée : prérequis manquants (Supabase, TG, ou SessionID)");
     return;
   }
 
   try {
-    const { data, error } = await supabaseClient
-      .from('leaderboard')
-      .select('*')
-      .order('total_score', { ascending: false })
-      .limit(50);
-
-    if (error || !data || data.length === 0) {
-      list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Aucun score encore. Sois le premier !</div>';
+    // 1. Récupération sécurisée de l'ID Telegram
+    const telegramId = tg.initDataUnsafe?.user?.id;
+    if (!telegramId) {
+      console.warn("Impossible de récupérer le telegramId depuis initDataUnsafe");
       return;
     }
 
-    // Déduplique par telegram_id (garde le meilleur score)
-    const best = {};
-    data.forEach(r => {
-      if (!best[r.telegram_id] || r.total_score > best[r.telegram_id].total_score) best[r.telegram_id] = r;
-    });
-    const top = Object.values(best).sort((a, b) => b.total_score - a.total_score).slice(0, 20);
+    const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+    
+    // 2. Récupération du parrain (s'il y en a un)
+    const referrerId = localStorage.getItem('garba_referred_by') || null;
 
-    list.innerHTML = '';
-    top.forEach((r, idx) => {
-      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-      const isMe = r.telegram_id === telegramUserIdNum;
-      const name = String(r.first_name || r.username || 'Anonyme').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-      const early = r.early_player ? ' 🏅' : '';
-      const row = document.createElement('div');
-      row.className = `lb-row ${isMe ? 'me' : ''}`;
-      row.innerHTML = `<span><strong>${medal}</strong> ${name}${early}${isMe ? ' (toi)' : ''}</span>
-        <strong style="color:#4ade80;">${r.total_score.toLocaleString('fr-FR')} F</strong>`;
-      list.appendChild(row);
+    // 3. Appel à l'Edge Function avec le NOUVEAU format de payload
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+      body: {
+        action: 'submit', // Ou 'end' selon ce que ton Edge Function attend pour la fin
+        telegramId: telegramId,
+        sessionId: garbaSessionId,
+        score: Math.round(state.score),
+        pointsEarned: state.runGarbaEarned,
+        districtsConquered: state.districtIdx + 1, // +1 car l'index commence à 0
+        referrerId: referrerId
+      }
     });
-  } catch (e) {
-    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
+
+    if (error) {
+      console.error('Erreur lors de la soumission du score:', error);
+    } else {
+      console.log('Score soumis avec succès:', data);
+      garbaSessionId = null; // Nullifier pour éviter toute double soumission
+    }
+  } catch (e) { 
+    console.error('Exception lors de la soumission du score:', e); 
   }
 }
+
 
 // ==========================================
 // 10. IMAGE DE SCORE
