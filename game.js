@@ -4,7 +4,7 @@
 
 /* ===== CONFIGURATION ===== */
 window.GARBA_CONFIG = {
-  TOKEN_NAME: "GARBA", 
+  TOKEN_NAME: "GARBA",
   TOKEN_LAUNCH_DATE: "2027-02-22T00:00:00Z",
   EARLY_PLAYER_DEADLINE: "2027-02-22T00:00:00Z",
   BOT_USERNAME: "GarbaRushGame_bot",
@@ -298,11 +298,6 @@ function startGameSession() {
   if (!tg || !tg.initData) return;
   garbaSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
   sessionStartTime = Date.now();
-  if (isSupabaseReady()) {
-    supabaseClient.functions.invoke('submit-score', {
-      body: { action: 'start', initData: tg.initData, sessionId: garbaSessionId }
-    }).catch(e => console.warn('start log', e));
-  }
 }
 
 function startGame(isDaily = false) {
@@ -543,7 +538,10 @@ async function submitScoreToSupabase() {
         score: Math.round(state.score), pointsEarned: state.runGarbaEarned,
         districtsConquered: state.districtIdx + 1, clientsServed: state.totalClientsServed,
         bestCombo: state.maxCombo, quartierReached: dist.name, earlyPlayer: isEarlyPlayer(),
-        referrerId, sessionDurationMs: Date.now() - sessionStartTime
+        referrerId, sessionDurationMs: Date.now() - sessionStartTime,
+        // noms attendus par la fonction submit-score
+        clients: state.totalClientsServed, combo: state.maxCombo,
+        district: dist.name, early: isEarlyPlayer()
       }
     });
     if (error) console.error('submit error', error);
