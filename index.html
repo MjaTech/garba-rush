@@ -2,281 +2,1060 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Résumé Projet - GARBA RUSH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GARBA RUSH — Le Garbadrome d'Abidjan</title>
+
+<!-- SÉCURITÉ : CSP -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co;">
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-  @page { size: A4; margin: 20mm; }
-  body {
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    line-height: 1.6;
-    color: #1a1a1a;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
-    background: #fafafa;
-  }
-  .header {
-    background: linear-gradient(135deg, #ff7e00, #ffbe0b);
-    color: #000;
-    padding: 30px;
-    border-radius: 12px;
-    margin-bottom: 30px;
-    text-align: center;
-  }
-  .header h1 { margin: 0; font-size: 32px; }
-  .header p { margin: 8px 0 0; font-size: 14px; opacity: 0.9; }
-  h2 {
-    color: #ff7e00;
-    border-bottom: 3px solid #ffbe0b;
-    padding-bottom: 8px;
-    margin-top: 30px;
-    font-size: 22px;
-  }
-  h3 { color: #2b1a0e; margin-top: 20px; font-size: 17px; }
-  .card {
-    background: #fff;
-    border-left: 4px solid #ffbe0b;
-    padding: 15px 20px;
-    margin: 15px 0;
-    border-radius: 6px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  .card.security { border-left-color: #e63946; }
-  .card.feature { border-left-color: #4ade80; }
-  .card.config { border-left-color: #3b82f6; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 15px 0;
-    background: #fff;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  th { background: #2b1a0e; color: #ffbe0b; padding: 10px; text-align: left; }
-  td { padding: 10px; border-bottom: 1px solid #eee; }
-  tr:last-child td { border-bottom: none; }
-  code {
-    background: #f0f0f0;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-    color: #c7254e;
-  }
-  .btn-print {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: #ff7e00;
-    color: #fff;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 15px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    z-index: 1000;
-  }
-  .btn-print:hover { background: #ffbe0b; color: #000; }
-  .status {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: bold;
-  }
-  .status.done { background: #4ade80; color: #000; }
-  .status.pending { background: #ffbe0b; color: #000; }
-  .status.todo { background: #e63946; color: #fff; }
-  ul { margin: 5px 0; padding-left: 25px; }
-  li { margin: 4px 0; }
-  .footer {
-    text-align: center;
-    margin-top: 40px;
-    padding-top: 20px;
-    border-top: 2px solid #eee;
-    color: #888;
-    font-size: 12px;
-  }
-  @media print {
-    .btn-print { display: none; }
-    body { background: #fff; padding: 0; }
-    .card { box-shadow: none; border: 1px solid #eee; }
-    table { box-shadow: none; }
-  }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0d0805;
+  color: #fff8f0;
+  overflow-x: hidden;
+  touch-action: manipulation;
+  user-select: none;
+}
+:root {
+  --accent-green: #4ade80;
+  --accent-gold: #ffbe0b;
+  --accent-red: #e63946;
+  --accent-orange: #ff7e00;
+  --bg-dark: #140d07;
+  --bg-card: #2b1a0e;
+  --text-light: #fff8f0;
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px;
+}
+.sound-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #1a120a; border: 2px solid var(--accent-gold);
+  color: var(--accent-gold); font-size: 20px; cursor: pointer;
+}
+.lang-toggle { display: flex; gap: 4px; }
+.lang-toggle button {
+  padding: 6px 12px; border-radius: 20px; border: none;
+  font-weight: bold; font-size: 12px; cursor: pointer;
+  background: #1a120a; color: #888;
+}
+.lang-toggle button.active { background: var(--accent-gold); color: #000; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; padding: 70px 16px 24px; position: relative; }
+.screen.active { display: block; animation: fadeIn 0.35s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ===== ACCUEIL ===== */
+#screen-home { background: radial-gradient(circle at 50% 30%, #3a2410 0%, #140d07 70%); }
+.home-frame {
+  border: 4px solid var(--accent-gold); border-radius: 24px;
+  background: linear-gradient(180deg, #2b1a0e 0%, #1a0f07 100%);
+  padding: 20px 16px; box-shadow: 0 0 30px rgba(255,190,11,0.25);
+}
+.countdown-pill {
+  display: block; width: fit-content; margin: 0 auto 10px;
+  background: linear-gradient(90deg, #ff7e00, #ffbe0b);
+  color: #000; font-weight: bold; font-size: 13px;
+  padding: 8px 18px; border-radius: 20px;
+}
+.early-pill {
+  display: block; width: fit-content; margin: 0 auto 18px;
+  background: #FFD700; color: #000; font-weight: bold; font-size: 13px;
+  padding: 6px 16px; border-radius: 20px;
+}
+.early-pill.hidden { display: none; }
+
+.ing-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 280px; margin: 0 auto 20px; }
+.ing-preview .ing-circle {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--accent-gold);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+.ing-preview .ing-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+.game-title {
+  text-align: center; font-size: 42px; font-weight: 900; margin: 10px 0 4px;
+  background: linear-gradient(90deg, #ff7e00, #ffbe0b, #4ade80);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  letter-spacing: 1px;
+}
+.game-subtitle { text-align: center; color: var(--accent-gold); font-weight: bold; font-size: 15px; margin: 0 0 6px; }
+.game-tagline { text-align: center; color: #d4bfa8; font-size: 13px; margin: 0 0 20px; }
+
+.btn {
+  display: block; width: 100%; border: none; border-radius: 16px;
+  padding: 16px; font-size: 17px; font-weight: bold; cursor: pointer;
+  margin-bottom: 12px; transition: transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-play { background: linear-gradient(90deg, #ff7e00, #ffbe0b); color: #000; font-size: 20px; }
+.btn-secondary { background: #2b1a0e; color: var(--accent-gold); border: 1.5px solid var(--accent-gold); font-size: 15px; }
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { margin-bottom: 12px; }
+
+.wallet-card {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #1e3a2a, #2b5e3a);
+  border-radius: 16px; padding: 14px 16px;
+  border: 1.5px solid var(--accent-green);
+}
+.wallet-card .row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 14px; }
+.wallet-card .row .label { color: #d4bfa8; }
+.wallet-card .row .val { font-weight: bold; }
+.wallet-card .val.gold { color: var(--accent-gold); }
+.wallet-card .val.green { color: var(--accent-green); }
+.wallet-card .val.white { color: #fff; }
+.wallet-name { color: #cbb6a2; font-size: 14px; margin-bottom: 8px; }
+.wallet-name strong { color: #fff; }
+.early-tag { color: var(--accent-green); font-weight: bold; font-size: 13px; }
+.disclaimer { text-align: center; font-size: 11px; color: #888; margin-top: 14px; }
+
+/* ===== GAME ===== */
+#screen-game { background: linear-gradient(180deg, #ff9500 0%, #ffbe0b 55%, #b8a03a 100%); color: #000; }
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+  background: #140d07; color: #fff;
+  display: none; justify-content: space-around; align-items: center;
+  padding: 56px 8px 8px; font-size: 11px; text-align: center;
+}
+.hud.active { display: flex; }
+.hud .h-label { color: #d4bfa8; font-size: 9px; letter-spacing: 1px; }
+.hud .h-val { font-weight: bold; color: var(--accent-gold); font-size: 14px; }
+.hud .lives { font-size: 16px; }
+.hud #hud-combo { transition: transform 0.2s ease; display: inline-block; }
+
+/* 🆕 Animation COMBO POP */
+@keyframes comboPop {
+  0% { transform: scale(1); color: var(--accent-gold); }
+  50% { transform: scale(1.8); color: #fff; text-shadow: 0 0 10px #ffbe0b; }
+  100% { transform: scale(1); color: var(--accent-gold); }
+}
+.combo-pop { animation: comboPop 0.4s ease-out; }
+
+.rush-banner {
+  position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
+  background: var(--accent-red); color: #fff; font-weight: bold; font-size: 12px;
+  padding: 6px 16px; border-radius: 20px; z-index: 140; display: none;
+}
+.rush-banner.active { display: block; }
+
+.client-zone { text-align: center; margin-top: 10px; }
+.client-avatar-wrap { position: relative; display: inline-block; }
+.client-avatar {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: #1a120a; border: 4px solid #000;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 50px; margin: 0 auto;
+}
+.client-crown { position: absolute; top: -6px; right: 2px; font-size: 24px; }
+.client-crown.hidden { display: none; }
+.client-name {
+  display: inline-block; background: #fff; color: #000;
+  font-weight: bold; padding: 4px 18px; border-radius: 16px;
+  margin-top: -10px; position: relative; z-index: 2;
+  border: 2px solid #000;
+}
+.client-quote { font-style: italic; font-weight: bold; color: #1a120a; margin: 12px 0; font-size: 15px; }
+
+.order-bar {
+  background: #fff8f0; border: 2px solid #000; border-radius: 16px;
+  padding: 8px; display: flex; justify-content: center; gap: 8px;
+  margin: 0 auto 14px; width: fit-content;
+}
+.bubble-item {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: #fff; border: 2px solid #000; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.bubble-item img { width: 100%; height: 100%; object-fit: cover; }
+.bubble-item.done { opacity: 0.35; filter: grayscale(1); }
+
+.timer-bar {
+  width: 90%; height: 14px; background: rgba(0,0,0,0.25);
+  border-radius: 8px; margin: 0 auto 12px; overflow: hidden;
+  border: 1px solid #000;
+}
+.timer-fill { height: 100%; width: 100%; background: var(--accent-green); transition: width 0.1s linear; }
+
+/* 🆕 Timer URGENT (clignote + tremble) */
+@keyframes timerShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+@keyframes timerBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.timer-fill.urgent {
+  background: repeating-linear-gradient(45deg, #e63946, #e63946 5px, #ff0000 5px, #ff0000 10px) !important;
+  animation: timerShake 0.2s infinite, timerBlink 0.4s infinite;
+}
+
+.plate-zone {
+  background: #fff8f0; border: 3px solid #000; border-radius: 24px;
+  min-height: 70px; width: 90%; margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; flex-wrap: wrap; padding: 10px; position: relative;
+}
+.plate-placeholder { color: #999; font-style: italic; font-size: 14px; }
+.plate-mini {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--accent-gold); overflow: hidden;
+}
+.plate-mini img { width: 100%; height: 100%; object-fit: cover; }
+
+.trash-btn {
+  display: block; margin: 0 auto 10px;
+  background: var(--accent-red); color: #fff; border: none;
+  padding: 10px 22px; border-radius: 20px; font-weight: bold; cursor: pointer;
+}
+
+.skyline {
+  height: 80px; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.15));
+  display: flex; align-items: flex-end; justify-content: space-around;
+  margin-bottom: 10px; padding: 0 10px;
+}
+.skyline span { display: block; background: rgba(120,90,20,0.5); border-radius: 4px 4px 0 0; width: 28px; }
+
+.ingredients-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; padding: 14px; background: #140d07;
+  border-radius: 20px 20px 0 0;
+}
+.ing-card {
+  background: #fff8f0; border: none; border-radius: 16px;
+  padding: 10px 6px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.ing-card:active { transform: scale(0.95); }
+.ing-card .ing-circle {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #fff; border: 2px solid #000; overflow: hidden;
+  margin-bottom: 6px;
+}
+.ing-card .ing-circle img { width: 100%; height: 100%; object-fit: cover; }
+.ing-card span { font-weight: bold; font-size: 12px; color: #140d07; }
+
+/* ===== VICTORY / GAMEOVER ===== */
+#screen-victory, #screen-gameover, #screen-leaderboard {
+  background: radial-gradient(circle at 50% 30%, #3a2410, #140d07);
+  text-align: center;
+}
+.big-title { font-size: 28px; font-weight: 900; margin: 10px 0; }
+.big-title.green { color: var(--accent-green); }
+.big-title.red { color: var(--accent-red); }
+.big-score { font-size: 42px; font-weight: 900; color: var(--accent-gold); margin: 14px 0; }
+.stat-line { color: #d4bfa8; margin: 6px 0; font-size: 15px; }
+.stat-line strong { color: #fff; }
+
+.bonus-btn {
+  display: inline-block; width: 46%; margin: 6px 1%;
+  background: #2b1a0e; color: var(--accent-gold);
+  border: 2px solid transparent; border-radius: 14px;
+  padding: 12px 6px; font-weight: bold; font-size: 13px; cursor: pointer;
+}
+.bonus-btn.selected { border-color: var(--accent-green); background: rgba(74,222,128,0.15); color: var(--accent-green); }
+
+/* ===== LEADERBOARD ===== */
+.lb-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px; border-bottom: 1px solid #3d2a1a; font-size: 14px;
+}
+.lb-row.me { background: rgba(74,222,128,0.12); border-radius: 10px; border: 1px solid var(--accent-green); }
+.lb-row .score { color: var(--accent-green); font-weight: bold; }
+
+/* ===== FLOAT MSG ===== */
+.float-msg {
+  position: fixed; top: 32%; left: 50%; transform: translateX(-50%);
+  font-weight: 900; font-size: 22px; pointer-events: none;
+  animation: floatUp 0.8s ease-out forwards; z-index: 9999;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -70px); }
+}
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<button class="btn-print" onclick="window.print()">📄 Télécharger en PDF</button>
-
-<div class="header">
-  <h1>🇨🇮 GARBA RUSH</h1>
-  <p>Le Garbadrome d'Abidjan — Telegram Mini App</p>
-  <p style="font-size:12px; margin-top:10px;">Document de synthèse — Décembre 2026</p>
+<!-- TOP BAR -->
+<div class="top-bar">
+  <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
+  <div class="lang-toggle">
+    <button id="btn-fr" class="active" onclick="setLang('fr')">FR</button>
+    <button id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
 </div>
 
-<h2>📌 1. Présentation du Projet</h2>
-<div class="card">
-  <strong>GARBA RUSH</strong> est un jeu de type <em>Telegram Mini App</em> inspiré de la street food ivoirienne (le garba). Le joueur doit composer rapidement des assiettes de garba pour servir des clients avant que le temps ne s'écoule. Le jeu intègre un système de token <code>$GARBA</code> (lancement prévu le <strong>22 février 2027</strong>), un classement mondial, un système de parrainage et des récompenses <em>Early Player</em>.
+<!-- HUD -->
+<div class="hud" id="hud-inline">
+  <div><div class="h-label" data-i18n="hudDistrict">QUARTIER</div><div class="h-val" id="hud-district">Yopougon</div></div>
+  <div><div class="h-label" data-i18n="hudScore">SCORE</div><div class="h-val" id="hud-score">0 F</div></div>
+  <div><div class="h-label" data-i18n="hudCombo">COMBO</div><div class="h-val" id="hud-combo">x1</div></div>
+  <div><div class="h-label" data-i18n="hudClients">CLIENTS</div><div class="h-val" id="hud-clients">0/8</div></div>
+  <div><div class="h-label">&nbsp;</div><div class="lives" id="hud-lives">❤️❤️❤️</div></div>
+</div>
+<div class="rush-banner" id="rush-banner" data-i18n="rushBanner">🔥 HEURE DE POINTE — GARBA SHOW x2 🔥</div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-frame">
+    <div class="countdown-pill" id="countdown-box">🪙 Token GARBA bientôt</div>
+    <div class="early-pill hidden" id="early-badge">🏅 Badge Early Player actif</div>
+    <div class="ing-preview" id="home-preview"></div>
+    <h1 class="game-title">GARBA RUSH</h1>
+    <p class="game-subtitle" data-i18n="subtitle">Le Garbadrome d'Abidjan</p>
+    <p class="game-tagline" data-i18n="tagline">Compose le garba de chaque client avant la fin du temps !</p>
+    <button class="btn btn-play" onclick="startGame(false)" data-i18n="play">▶ Jouer</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="startGame(true)" data-i18n="daily">🔥 Défi du jour</button>
+      <button class="btn btn-secondary" onclick="inviteFriend()" data-i18n="invite">🎁 Inviter (+500 pts)</button>
+    </div>
+    <button class="btn btn-secondary" onclick="showLeaderboard()" data-i18n="leaderboard">🏆 Classement mondial</button>
+    <div class="wallet-card">
+      <div class="wallet-name">👤 <strong id="player-name-display">Abidjan</strong> <span class="early-tag hidden" id="early-wallet-label">🏅 Early Player</span></div>
+      <div class="row"><span class="label" data-i18n="bestScore">Record FCFA :</span><span class="val gold" id="home-best-score">0 FCFA</span></div>
+      <div class="row"><span class="label" data-i18n="pointsLabel">🪙 Solde Points :</span><span class="val green" id="home-garba-points">0 pts</span></div>
+      <div class="row"><span class="label" data-i18n="friendsLabel">👥 Amis invités :</span><span class="val white" id="home-friends-count">0</span></div>
+    </div>
+    <p class="disclaimer" data-i18n="disclaimer">Points et FCFA fictifs, sans valeur en argent.</p>
+  </div>
 </div>
 
-<h2>🏗️ 2. Architecture Technique</h2>
-<table>
-  <tr><th>Composant</th><th>Technologie</th><th>Rôle</th></tr>
-  <tr><td>Frontend</td><td>HTML5 / CSS3 / JavaScript vanilla</td><td>Interface de jeu (single-page)</td></tr>
-  <tr><td>Plateforme hôte</td><td>Telegram WebApp API</td><td>Authentification, HapticFeedback, partage</td></tr>
-  <tr><td>Backend / Base de données</td><td>Supabase (PostgreSQL)</td><td>Leaderboard, sessions, parrainages</td></tr>
-  <tr><td>Logique serveur</td><td>Supabase Edge Functions (Deno)</td><td>Vérification HMAC, anti-triche</td></tr>
-  <tr><td>Hébergement</td><td>Vercel / Netlify / GitHub Pages (HTTPS requis)</td><td>Diffusion du Mini App</td></tr>
-</table>
-
-<h2>🛡️ 3. Sécurité Implémentée</h2>
-
-<div class="card security">
-  <h3>🔒 Protection côté client (index.html)</h3>
-  <ul>
-    <li><strong>Content Security Policy (CSP)</strong> : bloque l'injection de scripts externes malveillants</li>
-    <li><strong>Échappement HTML</strong> : fonction <code>escapeHTML()</code> appliquée sur toutes les données utilisateur (noms, leaderboard) → anti-XSS</li>
-    <li><strong>Validation regex du parrainage</strong> : <code>/^[ul][a-zA-Z0-9]{1,19}$/</code> → empêche l'injection via <code>start_param</code></li>
-    <li><strong>Anti-cheat temporel</strong> : rejet des commandes validées en moins de 1,2 seconde</li>
-    <li><strong>Session ID unique</strong> : nullifié après soumission → anti-replay</li>
-    <li><strong>Envoi de <code>tg.initData</code> signé</code></strong> (et non <code>initDataUnsafe</code>) → vérification HMAC-SHA256 côté serveur</li>
-  </ul>
+<!-- GAME -->
+<div class="screen" id="screen-game">
+  <div class="client-zone">
+    <div class="client-avatar-wrap">
+      <div class="client-avatar" id="client-avatar">😀</div>
+      <div class="client-crown hidden" id="client-vip">👑</div>
+    </div>
+    <div><span class="client-name" id="client-name">Diarra</span></div>
+    <p class="client-quote" id="client-quote">« Un garba bien chaud ! »</p>
+  </div>
+  <div class="order-bar" id="order-items"></div>
+  <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+  <div style="text-align:center; font-size:20px; margin-bottom:10px;" id="hud-lives-inline">❤️❤️❤️</div>
+  <div class="plate-zone">
+    <span class="plate-placeholder" id="plate-contents-placeholder" data-i18n="emptyPlate">🍽️ Assiette vide</span>
+    <div id="plate-contents" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;"></div>
+  </div>
+  <button class="trash-btn" onclick="clearPlate()" data-i18n="trash">🗑️ Vider</button>
+  <div style="text-align:center; font-weight:bold; color:#1a120a; margin-bottom:6px;" data-i18n="yourPlate">TON PLAT</div>
+  <div class="skyline" id="skyline"></div>
+  <div class="ingredients-grid" id="ingredients-grid"></div>
 </div>
 
-<div class="card security">
-  <h3>🔐 Protection côté serveur (Edge Function)</h3>
-  <ul>
-    <li>Vérification cryptographique du HMAC-SHA256 de l'<code>initData</code> avec le Bot Token</li>
-    <li>Validation de la durée de session (<code>sessionDurationMs</code>)</li>
-    <li>Utilisation de la clé <code>service_role</code> (secrète) uniquement côté serveur</li>
-    <li>Déduplication des scores par <code>telegram_id</code></li>
-  </ul>
+<!-- VICTORY -->
+<div class="screen" id="screen-victory">
+  <div class="big-title green" data-i18n="conqueredTitle">🎉 QUARTIER CONQUIS !</div>
+  <p class="stat-line" id="vic-sub"></p>
+  <div class="big-score" id="vic-score">0 FCFA</div>
+  <p class="stat-line"><span data-i18n="pointsEarned">🪙 Gains points</span> : <strong id="vic-garba">+0 pts</strong></p>
+  <p class="stat-line"><span data-i18n="bestCombo">Meilleur combo</span> : <strong id="vic-combo">x1</strong></p>
+  <p style="margin-top:24px; font-weight:bold; color:var(--accent-gold);" data-i18n="chooseBonus">🎁 Choisis un bonus pour la suite</p>
+  <button class="bonus-btn" id="bonus-patience" onclick="selectBonus('patience')" data-i18n="bonusPatience">❤️ +2s patience client</button>
+  <button class="bonus-btn" id="bonus-tips" onclick="selectBonus('tips')" data-i18n="bonusTips">💰 +25% pourboires FCFA</button>
+  <button class="bonus-btn" id="bonus-auto" onclick="selectBonus('auto')" data-i18n="bonusAuto">🍚 Attiéké déjà servi</button>
+  <button class="btn btn-play" style="margin-top:20px;" onclick="nextDistrict()" data-i18n="nextDistrict">Quartier suivant →</button>
+  <button class="btn btn-secondary" onclick="shareScoreCard()" data-i18n="shareScore">📸 Partager mon score</button>
 </div>
 
-<h2>🎮 4. Fonctionnalités du Jeu</h2>
-
-<div class="card feature">
-  <h3>🍽️ Gameplay</h3>
-  <ul>
-    <li>6 ingrédients authentiques : Attiéké, Thon, Piment, Oignon, Tomate, Cube Maggi (vraies photos)</li>
-    <li>5 quartiers progressifs : Yopougon → Adjamé → Treichville → Marcory → Cocody</li>
-    <li>6 clients avec avatars et citations (dont VIP avec multiplicateur x1.5)</li>
-    <li>Système de combo (x2 à partir de 4 combos consécutifs = mode "Rush Hour")</li>
-    <li>3 vies par partie, bonus entre les quartiers (patience, pourboires, attiéké auto)</li>
-    <li>Mode "Défi du jour" avec seed déterministe (même commande pour tous)</li>
-  </ul>
+<!-- GAME OVER -->
+<div class="screen" id="screen-gameover">
+  <div class="big-title red" data-i18n="gameOverTitle">💀 C'EST GÂTÉ !</div>
+  <p class="stat-line" data-i18n="gameOverSub">Les clients ont fui le Garbadrome...</p>
+  <div class="big-score" id="go-score">0 FCFA</div>
+  <p class="stat-line"><span data-i18n="pointsEarned">🪙 Gains points</span> : <strong id="go-garba">+0 pts</strong></p>
+  <p class="stat-line"><span data-i18n="districtReached">Quartier atteint</span> : <strong id="go-district">Yopougon</strong></p>
+  <p class="stat-line"><span data-i18n="clientsServed">Clients servis</span> : <strong id="go-clients">0</strong></p>
+  <button class="btn btn-play" style="margin-top:20px;" onclick="startGame(false)" data-i18n="replay">↻ Rejouer</button>
+  <button class="btn btn-secondary" onclick="shareScoreCard()" data-i18n="shareScore">📸 Partager mon score</button>
+  <button class="btn btn-secondary" onclick="showScreen('screen-home')" data-i18n="backHome">🏠 Accueil</button>
 </div>
 
-<div class="card feature">
-  <h3>✨ Expérience utilisateur (UX)</h3>
-  <ul>
-    <li><strong>Vibrations Telegram</strong> (HapticFeedback) : light, medium, heavy, success, error, warning</li>
-    <li><strong>Animation Combo Pop</strong> : le compteur grossit et brille à chaque incrément</li>
-    <li><strong>Timer urgent</strong> : clignotement + tremblement + vibration sous 20% du temps</li>
-    <li><strong>Audio WebAudio</strong> : pop, sizzle, cash, error, victory (sans fichiers externes)</li>
-    <li><strong>Bilingue FR/EN</strong> avec basculement instantané</li>
-    <li><strong>Partage Canvas</strong> : génération d'image PNG du score avec grade dynamique</li>
-  </ul>
+<!-- LEADERBOARD -->
+<div class="screen" id="screen-leaderboard">
+  <div class="big-title green" data-i18n="lbTitle">🏆 CLASSEMENT MONDIAL</div>
+  <p class="stat-line" data-i18n="lbSub">Top Garba-Men (points)</p>
+  <div id="lb-list" style="margin-top:16px;"></div>
+  <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')" data-i18n="back">← Retour</button>
 </div>
 
-<div class="card feature">
-  <h3>💰 Économie & Viralité</h3>
-  <ul>
-    <li>Token <code>$GARBA</code> avec compte à rebours jusqu'au 22/02/2027</li>
-    <li>Badge <strong>Early Player</strong> attribué automatiquement avant le lancement</li>
-    <li>Système de parrainage : +500 pts par filleul, code unique <code>u{telegram_id}</code></li>
-    <li>Leaderboard mondial via Supabase (top 20, dédoublonné)</li>
-    <li>Wallet persistant en <code>localStorage</code> (record, points, amis)</li>
-  </ul>
-</div>
+<script>
+/* ============================================================
+   0. CONFIGURATION
+   ============================================================ */
+window.GARBA_CONFIG = {
+  TOKEN_NAME: "GARBA",
+  TOKEN_LAUNCH_DATE: "2027-02-22T00:00:00Z",
+  EARLY_PLAYER_DEADLINE: "2027-02-22T00:00:00Z",
+  BOT_USERNAME: "GarbaRushGame_bot",
+  APP_NAME: "GarbaRush"
+};
 
-<h2>⚙️ 5. Configuration Actuelle</h2>
+const SUPABASE_URL = "https://sjdthcbbtmicjurrwbwi.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqZHRoY2JidG1pY2p1cnJ3YndpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjU1NzIsImV4cCI6MjExMzQ0MTU3Mn0.XJo4Z_InJccf08owqMWH-7T0QSmqRD9kcoVF-pM5eqs";
+const supabaseClient = (typeof supabase !== 'undefined') ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-<div class="card config">
-  <h3>🤖 Bot Telegram</h3>
-  <ul>
-    <li>Username : <code>@GarbaRushGame_bot</code></li>
-    <li>Mini App URL : <code>https://t.me/GarbaRushGame_bot/GarbaRush</code></li>
-  </ul>
-</div>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#140d07'); tg.setBackgroundColor('#0d0805'); }
 
-<div class="card config">
-  <h3>🗄️ Supabase</h3>
-  <ul>
-    <li>URL : <code>https://sjdthcbbtmicjurrwbwi.supabase.co</code></li>
-    <li>Clé anon : installée dans le frontend (publique, safe)</li>
-    <li>Clé service_role : à garder secrète dans l'Edge Function</li>
-    <li>Tables nécessaires : <code>game_sessions</code>, <code>leaderboard</code>, <code>referrals</code></li>
-    <li>Edge Function : <code>submit-score</code> (avec vérification HMAC)</li>
-  </ul>
-</div>
+/* ============================================================
+   1. SÉCURITÉ
+   ============================================================ */
+function escapeHTML(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function isSupabaseReady() { return !!supabaseClient; }
 
-<div class="card config">
-  <h3>🪙 Token</h3>
-  <ul>
-    <li>Nom : <code>GARBA</code></li>
-    <li>Date de lancement : <strong>22 février 2027</strong> (61 jours au moment du test)</li>
-    <li>Taux de conversion : 1 FCFA = 0.1 point GARBA</li>
-  </ul>
-</div>
+/* ============================================================
+   2. ÉTAT GLOBAL
+   ============================================================ */
+let currentLang = 'fr';
+let garbaSessionId = null;
+let sessionStartTime = 0;
+let soundOn = true;
+let telegramUserIdNum = tg?.initDataUnsafe?.user?.id || 0;
+let playerName = tg?.initDataUnsafe?.user?.first_name || 'Abidjan';
 
-<h2>📊 6. État d'Avancement</h2>
+/* ============================================================
+   3. TRADUCTIONS
+   ============================================================ */
+const i18n = {
+  fr: {
+    subtitle: "Le Garbadrome d'Abidjan", tagline: "Compose le garba de chaque client avant la fin du temps !",
+    disclaimer: "Points et FCFA fictifs, sans valeur en argent.", play: "▶ Jouer", daily: "🔥 Défi du jour",
+    invite: "🎁 Inviter (+500 pts)", leaderboard: "🏆 Classement mondial", bestScore: "Record FCFA :",
+    pointsLabel: "🪙 Solde Points :", friendsLabel: "👥 Amis invités :", rushBanner: "🔥 HEURE DE POINTE — GARBA SHOW x2 🔥",
+    hudDistrict: "QUARTIER", hudScore: "SCORE", hudCombo: "COMBO", hudClients: "CLIENTS",
+    emptyPlate: "🍽️ Assiette vide", yourPlate: "TON PLAT", trash: "🗑️ Vider",
+    conqueredTitle: "🎉 QUARTIER CONQUIS !", districtScore: "Recette totale",
+    pointsEarned: "🪙 Gains points", clientsServed: "Clients servis", bestCombo: "Meilleur combo",
+    chooseBonus: "🎁 Choisis un bonus pour la suite",
+    bonusPatience: "❤️ +2s patience client", bonusTips: "💰 +25% pourboires FCFA", bonusAuto: "🍚 Attiéké déjà servi",
+    nextDistrict: "Quartier suivant →", shareScore: "📸 Partager mon score",
+    gameOverTitle: "💀 C'EST GÂTÉ !", gameOverSub: "Les clients ont fui le Garbadrome...",
+    finalScore: "Recette finale", districtReached: "Quartier atteint", replay: "↻ Rejouer", backHome: "🏠 Accueil",
+    lbTitle: "🏆 CLASSEMENT MONDIAL", lbSub: "Top Garba-Men (points)", back: "← Retour",
+    toast_early: "🏅 Badge Early Player débloqué !", toast_referred: "🎁 Tu as été invité ! Bienvenue.",
+    toast_reward: "+{n} points !", toast_copied: "📋 Lien copié !", toast_invite_claimed: "✅ Déjà réclamé",
+    countdown_live: "🪙 Token {t} LIVE !", countdown_days: "🪙 Token {t} dans {n} jour{s}",
+    countdown_hours: "🪙 Token {t} dans {n} h", countdown_min: "🪙 Token {t} dans {n} min", countdown_soon: "🪙 Token {t} bientôt"
+  },
+  en: {
+    subtitle: "Abidjan's Street Garbadrome", tagline: "Build each customer's garba before time runs out!",
+    disclaimer: "Points and FCFA are fictional, with no cash value.", play: "▶ Play", daily: "🔥 Daily Challenge",
+    invite: "🎁 Invite (+500 pts)", leaderboard: "🏆 World Leaderboard", bestScore: "High Score:",
+    pointsLabel: "🪙 Points balance:", friendsLabel: "👥 Invited friends:", rushBanner: "🔥 RUSH HOUR — GARBA SHOW x2 🔥",
+    hudDistrict: "DISTRICT", hudScore: "SCORE", hudCombo: "COMBO", hudClients: "CLIENTS",
+    emptyPlate: "🍽️ Empty plate", yourPlate: "YOUR PLATE", trash: "🗑️ Clear",
+    conqueredTitle: "🎉 DISTRICT CONQUERED!", districtScore: "Total Revenue",
+    pointsEarned: "🪙 Points earned", clientsServed: "Clients Served", bestCombo: "Best Combo",
+    chooseBonus: "🎁 Pick a bonus for next district",
+    bonusPatience: "❤️ +2s customer patience", bonusTips: "💰 +25% FCFA tips", bonusAuto: "🍚 Auto-served Attiéké",
+    nextDistrict: "Next District →", shareScore: "📸 Share My Score",
+    gameOverTitle: "💀 IT'S SPOILED!", gameOverSub: "Customers ran away from the Garbadrome...",
+    finalScore: "Final Revenue", districtReached: "District Reached", replay: "↻ Play Again", backHome: "🏠 Home",
+    lbTitle: "🏆 WORLD LEADERBOARD", lbSub: "Top Garba-Men (points)", back: "← Back",
+    toast_early: "🏅 Early Player badge unlocked!", toast_referred: "🎁 You were invited! Welcome.",
+    toast_reward: "+{n} points!", toast_copied: "📋 Link copied!", toast_invite_claimed: "✅ Already claimed",
+    countdown_live: "🪙 {t} token LIVE!", countdown_days: "🪙 {t} token in {n} day{s}",
+    countdown_hours: "🪙 {t} token in {n} h", countdown_min: "🪙 {t} token in {n} min", countdown_soon: "🪙 {t} token soon"
+  }
+};
+function t(key, vars = {}) {
+  let s = i18n[currentLang]?.[key] || i18n.fr?.[key] || key;
+  for (const k in vars) s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k] ?? '');
+  return s;
+}
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang]?.[key]) el.textContent = i18n[lang][key];
+  });
+  renderIngredientsGrid();
+  renderHomePreview();
+  renderCountdown();
+}
 
-<table>
-  <tr><th>Module</th><th>Statut</th><th>Commentaire</th></tr>
-  <tr><td>Interface HTML/CSS (design ivoirien)</td><td><span class="status done">✅ Fait</span></td><td>Vraies images, thème orange/or/brun</td></tr>
-  <tr><td>Logique de jeu (boucle, timer, combo)</td><td><span class="status done">✅ Fait</span></td><td>5 quartiers, 6 clients, bonus</td></tr>
-  <tr><td>Traductions FR/EN</td><td><span class="status done">✅ Fait</span></td><td>Système i18n complet</td></tr>
-  <tr><td>Sécurité frontend (CSP, XSS, anti-cheat)</td><td><span class="status done">✅ Fait</span></td><td>escapeHTML, validation regex</td></tr>
-  <tr><td>Vibrations & animations UX</td><td><span class="status done">✅ Fait</span></td><td>HapticFeedback, combo pop, timer urgent</td></tr>
-  <tr><td>Partage Canvas PNG</td><td><span class="status done">✅ Fait</span></td><td>Avec grade dynamique</td></tr>
-  <tr><td>Connexion Supabase (frontend)</td><td><span class="status done">✅ Fait</span></td><td>Client JS initialisé</td></tr>
-  <tr><td>Création des tables SQL</td><td><span class="status pending">⏳ À faire</span></td><td>game_sessions, leaderboard, referrals</td></tr>
-  <tr><td>Edge Function submit-score (Deno)</td><td><span class="status pending">⏳ À faire</span></td><td>Avec vérification HMAC-SHA256</td></tr>
-  <tr><td>Déploiement HTTPS</td><td><span class="status pending">⏳ À faire</span></td><td>Vercel / Netlify</td></tr>
-  <tr><td>Tests en production Telegram</td><td><span class="status todo">🔲 À tester</span></td><td>Validation end-to-end</td></tr>
-</table>
+/* ============================================================
+   4. 🆕 VIBRATIONS TELEGRAM (HapticFeedback)
+   ============================================================ */
+function haptic(type) {
+  if (!soundOn) return; // respect du mode silencieux
+  try {
+    const hf = tg?.HapticFeedback;
+    if (!hf) return;
+    switch(type) {
+      case 'light':   hf.impactOccurred('light'); break;      // ajout ingrédient
+      case 'medium':  hf.impactOccurred('medium'); break;     // validation commande
+      case 'heavy':   hf.impactOccurred('heavy'); break;      // combo x4+
+      case 'success': hf.notificationOccurred('success'); break; // victoire district
+      case 'error':   hf.notificationOccurred('error'); break;   // erreur / game over
+      case 'warning': hf.notificationOccurred('warning'); break; // timer faible
+    }
+  } catch(e) {}
+}
 
-<h2>🚀 7. Prochaines Étapes Recommandées</h2>
+/* ============================================================
+   5. AUDIO (WebAudio)
+   ============================================================ */
+const GarbaAudio = {
+  ctx: null,
+  ensure() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } return this.ctx; },
+  beep(freq, dur, type='sine', vol=0.15) {
+    if (!soundOn) return;
+    const c = this.ensure(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + dur);
+  },
+  pop() { this.beep(600, 0.1, 'triangle'); },
+  sizzle() { this.beep(200, 0.2, 'sawtooth', 0.08); },
+  cash() { this.beep(880, 0.15); setTimeout(()=>this.beep(1320,0.2), 100); },
+  error() { this.beep(180, 0.25, 'square', 0.1); },
+  victory() { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.beep(f,0.2),i*120)); }
+};
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sound-toggle').textContent = soundOn ? '🔊' : '🔇';
+  if (tg?.HapticFeedback && soundOn) tg.HapticFeedback.selectionChanged();
+}
 
-<ol>
-  <li><strong>Créer les tables Supabase</strong> avec le SQL fourni (game_sessions, leaderboard, referrals)</li>
-  <li><strong>Déployer l'Edge Function</strong> <code>submit-score</code> avec la vérification HMAC-SHA256 et la clé <code>service_role</code></li>
-  <li><strong>Ajouter les variables d'environnement</strong> dans Supabase : <code>TELEGRAM_BOT_TOKEN</code>, <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code></li>
-  <li><strong>Héberger le fichier</strong> <code>index.html</code> + les 6 images PNG sur un serveur HTTPS (Vercel recommandé)</li>
-  <li><strong>Configurer l'URL du Mini App</strong> dans @BotFather (Menu Button)</li>
-  <li><strong>Tester end-to-end</strong> : lancer une partie, vérifier les logs Supabase, valider l'insertion dans <code>game_sessions</code></li>
-  <li><strong>Lancer la campagne Early Player</strong> avant le 22/02/2027 pour accumuler les premiers utilisateurs</li>
-</ol>
+/* ============================================================
+   6. DONNÉES DU JEU
+   ============================================================ */
+const INGREDIENTS = [
+  { id: 'attieke', nameFr: 'ATTIÉKÉ',    nameEn: 'ATTIÉKÉ',    img: 'attieke.png' },
+  { id: 'poisson', nameFr: 'THON',       nameEn: 'TUNA',       img: 'poisson.png' },
+  { id: 'piment',  nameFr: 'PIMENT',     nameEn: 'CHILI',      img: 'piment.png' },
+  { id: 'oignon',  nameFr: 'OIGNON',     nameEn: 'ONION',      img: 'oignon.png' },
+  { id: 'tomate',  nameFr: 'TOMATE',     nameEn: 'TOMATO',     img: 'tomate.png' },
+  { id: 'maggi',   nameFr: 'CUBE MAGGI', nameEn: 'SEASONING',  img: 'maggi.png' }
+];
+const DISTRICTS = [
+  { name: 'Yopougon',    target: 8,  baseTime: 13 },
+  { name: 'Adjamé',      target: 10, baseTime: 11.5 },
+  { name: 'Treichville', target: 12, baseTime: 10 },
+  { name: 'Marcory',     target: 14, baseTime: 9 },
+  { name: 'Cocody',      target: 16, baseTime: 8 }
+];
+const CLIENTS = [
+  { name: 'Diarra',  avatar: '🧑🏾', vip: false, quote: '« Un garba bien chaud ! »' },
+  { name: 'Yaya',    avatar: '😀',   vip: false, quote: '« C\'est comment ? »' },
+  { name: 'Awa',     avatar: '👩🏾‍🦱', vip: false, quote: '« Mets bien pimenté hein ! »' },
+  { name: 'Koffi',   avatar: '😎',   vip: true,  quote: '« Fais-moi un garba de Boss ! »' },
+  { name: 'Fatou',   avatar: '🧕🏾', vip: false, quote: '« Je suis pressée, envoie ! »' },
+  { name: 'Le Djai', avatar: '🤑',   vip: true,  quote: '« Double thon, y\'a l\'argent ! »' }
+];
+const FCFA_TO_GARBA_RATE = 0.1;
+let bestScore = parseInt(localStorage.getItem('garba_best_score') || '0', 10);
+let garbaPoints = parseInt(localStorage.getItem('garba_airdrop_points') || '0', 10);
 
-<h2>📁 8. Structure des Fichiers</h2>
+/* ============================================================
+   7. UTILITAIRES
+   ============================================================ */
+function showFloatingText(text, color = '#ffbe0b') {
+  const el = document.createElement('div');
+  el.className = 'float-msg';
+  el.style.color = color;
+  el.textContent = escapeHTML(text);
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+function getFriendsCountLocal() { try { return parseInt(localStorage.getItem('garba_friends_count') || '0', 10); } catch(e){ return 0; } }
+function getMyReferralCode() {
+  if (telegramUserIdNum && telegramUserIdNum !== 0) return 'u' + telegramUserIdNum;
+  let c = localStorage.getItem('garba_ref_code');
+  if (!c) { c = 'l' + Math.random().toString(36).slice(2, 10); localStorage.setItem('garba_ref_code', c); }
+  return c;
+}
+function buildReferralLink() {
+  const bot = window.GARBA_CONFIG.BOT_USERNAME;
+  const app = window.GARBA_CONFIG.APP_NAME;
+  const base = app ? `https://t.me/${bot}/${app}` : `https://t.me/${bot}`;
+  return `${base}?startapp=${encodeURIComponent(getMyReferralCode())}`;
+}
+function captureReferral() {
+  try {
+    const param = tg?.initDataUnsafe?.start_param || '';
+    if (!param || !/^[ul][a-zA-Z0-9]{1,19}$/.test(param)) return;
+    if (param === getMyReferralCode()) return;
+    if (localStorage.getItem('garba_referred_by')) return;
+    localStorage.setItem('garba_referred_by', param);
+    localStorage.setItem('garba_referred_at', new Date().toISOString());
+    garbaPoints += 500;
+    saveProgress();
+    refreshWalletUI();
+    setTimeout(() => showFloatingText(t('toast_referred'), '#4ade80'), 900);
+  } catch(e) { console.warn('referral', e); }
+}
+function isEarlyPlayer() { try { return localStorage.getItem('garba_early_player') === '1'; } catch(e){ return false; } }
+function checkEarlyPlayer() {
+  try {
+    const deadline = new Date(window.GARBA_CONFIG.EARLY_PLAYER_DEADLINE).getTime();
+    if (Date.now() < deadline && !isEarlyPlayer()) {
+      localStorage.setItem('garba_early_player', '1');
+      setTimeout(() => showFloatingText(t('toast_early'), '#FFD700'), 800);
+    }
+    const early = isEarlyPlayer();
+    document.getElementById('early-badge').classList.toggle('hidden', !early);
+    document.getElementById('early-wallet-label').classList.toggle('hidden', !early);
+  } catch(e){}
+}
+function renderCountdown() {
+  const el = document.getElementById('countdown-box'); if (!el) return;
+  const tokenName = window.GARBA_CONFIG.TOKEN_NAME;
+  try {
+    const launch = new Date(window.GARBA_CONFIG.TOKEN_LAUNCH_DATE).getTime();
+    if (isNaN(launch)) { el.textContent = t('countdown_soon', { t: tokenName }); return; }
+    const diff = launch - Date.now();
+    if (diff <= 0) el.textContent = t('countdown_live', { t: tokenName });
+    else if (diff < 3600000) el.textContent = t('countdown_min', { t: tokenName, n: Math.floor(diff/60000) });
+    else if (diff < 86400000) el.textContent = t('countdown_hours', { t: tokenName, n: Math.floor(diff/3600000) });
+    else { const d = Math.floor(diff/86400000); el.textContent = t('countdown_days', { t: tokenName, n: d, s: d>1?'s':'' }); }
+  } catch(e){ el.textContent = t('countdown_soon', { t: tokenName }); }
+}
 
-<div class="card">
-<pre style="background:#f5f5f5; padding:15px; border-radius:6px; overflow-x:auto;">
-garba-rush/
-├── index.html              ← Fichier principal (jeu + sécurité + UX)
-├── attieke.png             ← Image attiéké
-├── poisson.png             ← Image thon
-├── piment.png              ← Image piment
-├── oignon.png              ← Image oignon
-├── tomate.png              ← Image tomate
-├── maggi.png               ← Image cube Maggi
-└── supabase/
-    └── functions/
-        └── submit-score/
-            └── index.ts    ← Edge Function (à créer)
-</pre>
-</div>
+/* ============================================================
+   8. NAVIGATION & RENDU
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id); if (target) target.classList.add('active');
+  document.getElementById('hud-inline').classList.toggle('active', id === 'screen-game');
+  if (id === 'screen-home') refreshWalletUI();
+}
+function renderHomePreview() {
+  const p = document.getElementById('home-preview'); if (!p) return;
+  p.innerHTML = '';
+  INGREDIENTS.forEach(ing => {
+    const d = document.createElement('div');
+    d.className = 'ing-circle';
+    d.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}">`;
+    p.appendChild(d);
+  });
+}
+function renderIngredientsGrid() {
+  const grid = document.getElementById('ingredients-grid'); if (!grid) return;
+  grid.innerHTML = '';
+  INGREDIENTS.forEach(ing => {
+    const btn = document.createElement('button');
+    btn.className = 'ing-card';
+    btn.onclick = () => addIngredient(ing.id);
+    btn.innerHTML = `<div class="ing-circle"><img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}"></div><span>${escapeHTML(currentLang === 'fr' ? ing.nameFr : ing.nameEn)}</span>`;
+    grid.appendChild(btn);
+  });
+}
+function renderSkyline() {
+  const s = document.getElementById('skyline'); if (!s) return;
+  s.innerHTML = '';
+  const heights = [40,60,35,55,70,45,65,50,75,40,60,55,45,65,50];
+  heights.forEach(h => { const b = document.createElement('span'); b.style.height = h + 'px'; s.appendChild(b); });
+}
+function refreshWalletUI() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('home-best-score', `${bestScore.toLocaleString('fr-FR')} FCFA`);
+  set('home-garba-points', `${garbaPoints.toLocaleString('fr-FR')} pts`);
+  set('home-friends-count', getFriendsCountLocal());
+  set('player-name-display', escapeHTML(playerName));
+}
 
-<div class="footer">
-  <p><strong>GARBA RUSH</strong> — Projet développé en décembre 2026</p>
-  <p>Bot Telegram : @GarbaRushGame_bot | Token : $GARBA | Lancement : 22/02/2027</p>
-  <p style="font-size:11px; margin-top:10px;">Document généré automatiquement — Tous droits réservés</p>
-</div>
+/* ============================================================
+   9. STATE & BOUCLE DE JEU
+   ============================================================ */
+let state = {
+  score: 0, runGarbaEarned: 0, combo: 1, maxCombo: 1, lives: 3,
+  districtIdx: 0, clientsInDistrict: 0, totalClientsServed: 0,
+  isDaily: false, selectedBonus: 'patience',
+  bonusPatience: 0, bonusTipMult: 1, autoAttieke: false,
+  currentOrder: [], currentPlate: [], currentClient: null,
+  timeLeft: 13, maxTime: 13, timerInterval: null
+};
+function startGameSession() {
+  if (!tg || !tg.initData) return;
+  garbaSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
+  sessionStartTime = Date.now();
+  if (isSupabaseReady()) {
+    supabaseClient.functions.invoke('submit-score', {
+      body: { action: 'start', initData: tg.initData, sessionId: garbaSessionId }
+    }).catch(e => console.warn('start log', e));
+  }
+}
+function startGame(isDaily = false) {
+  clearInterval(state.timerInterval);
+  state = {
+    score: 0, runGarbaEarned: 0, combo: 1, maxCombo: 1, lives: 3,
+    districtIdx: 0, clientsInDistrict: 0, totalClientsServed: 0,
+    isDaily, selectedBonus: 'patience', bonusPatience: 0, bonusTipMult: 1, autoAttieke: false,
+    currentOrder: [], currentPlate: [], currentClient: null,
+    timeLeft: 13, maxTime: 13, timerInterval: null
+  };
+  renderIngredientsGrid();
+  renderSkyline();
+  showScreen('screen-game');
+  startGameSession();
+  updateHUD();
+  spawnNextClient();
+}
+function updateHUD() {
+  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('hud-district', state.isDaily ? '🔥 DÉFI' : dist.name);
+  set('hud-score', `${state.score.toLocaleString('fr-FR')} F`);
+  set('hud-clients', `${state.clientsInDistrict}/${dist.target}`);
+  const hearts = '❤️'.repeat(state.lives) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+  set('hud-lives', hearts);
+  set('hud-lives-inline', hearts);
+  document.getElementById('rush-banner').classList.toggle('active', state.combo >= 4);
 
+  // 🆕 Animation COMBO POP (déclenchée à chaque incrément)
+  const comboEl = document.getElementById('hud-combo');
+  const newText = `x${state.combo}`;
+  if (comboEl.textContent !== newText) {
+    comboEl.textContent = newText;
+    comboEl.classList.remove('combo-pop');
+    void comboEl.offsetWidth; // force reflow pour relancer l'animation
+    comboEl.classList.add('combo-pop');
+  }
+}
+function generateOrder() {
+  const order = ['attieke', 'poisson'];
+  const extras = ['piment', 'oignon', 'tomate', 'maggi'];
+  const count = Math.min(3, 1 + Math.floor(Math.random() * (2 + Math.floor(state.districtIdx / 2))));
+  const shuffled = [...extras].sort(() => 0.5 - Math.random());
+  for (let i = 0; i < count; i++) order.push(shuffled[i]);
+  return order;
+}
+function spawnNextClient() {
+  clearInterval(state.timerInterval);
+  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+  state.currentClient = CLIENTS[Math.floor(Math.random() * CLIENTS.length)];
+  state.currentOrder = generateOrder();
+  state.currentPlate = state.autoAttieke ? ['attieke'] : [];
+  document.getElementById('client-avatar').textContent = state.currentClient.avatar;
+  document.getElementById('client-name').textContent = state.currentClient.name;
+  document.getElementById('client-vip').classList.toggle('hidden', !state.currentClient.vip);
+  document.getElementById('client-quote').textContent = state.currentClient.quote;
+  state.maxTime = dist.baseTime + state.bonusPatience - (state.currentClient.vip ? 1 : 0);
+  state.timeLeft = state.maxTime;
+  renderOrderAndPlate();
+  startClientTimer();
+}
+function startClientTimer() {
+  const fill = document.getElementById('timer-fill');
+  fill.classList.remove('urgent');
+  state.timerInterval = setInterval(() => {
+    state.timeLeft -= 0.1;
+    const pct = Math.max(0, (state.timeLeft / state.maxTime) * 100);
+    fill.style.width = pct + '%';
+    // 🆕 Timer URGENT : clignote + tremble sous 20%
+    if (pct < 20) {
+      if (!fill.classList.contains('urgent')) {
+        fill.classList.add('urgent');
+        haptic('warning'); // vibration d'alerte
+      }
+    } else {
+      fill.classList.remove('urgent');
+      fill.style.background = pct > 50 ? 'var(--accent-green)' : 'var(--accent-gold)';
+    }
+    if (state.timeLeft <= 0) { clearInterval(state.timerInterval); handleClientFail(); }
+  }, 100);
+}
+function renderOrderAndPlate() {
+  const orderEl = document.getElementById('order-items');
+  orderEl.innerHTML = '';
+  const plateCopy = [...state.currentPlate];
+  state.currentOrder.forEach(ingId => {
+    const ing = INGREDIENTS.find(i => i.id === ingId);
+    const idx = plateCopy.indexOf(ingId);
+    const isDone = idx !== -1;
+    if (isDone) plateCopy.splice(idx, 1);
+    const chip = document.createElement('div');
+    chip.className = 'bubble-item' + (isDone ? ' done' : '');
+    chip.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}">`;
+    orderEl.appendChild(chip);
+  });
+  const plateEl = document.getElementById('plate-contents');
+  const ph = document.getElementById('plate-contents-placeholder');
+  plateEl.innerHTML = '';
+  if (state.currentPlate.length === 0) { ph.style.display = 'inline'; return; }
+  ph.style.display = 'none';
+  state.currentPlate.forEach(ingId => {
+    const ing = INGREDIENTS.find(i => i.id === ingId);
+    const item = document.createElement('div');
+    item.className = 'plate-mini';
+    item.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}">`;
+    plateEl.appendChild(item);
+  });
+}
+function addIngredient(ingId) {
+  const needed = state.currentOrder.filter(x => x === ingId).length;
+  const have = state.currentPlate.filter(x => x === ingId).length;
+  if (needed === 0 || have >= needed) {
+    GarbaAudio.error();
+    haptic('error'); // 🆕 vibration d'erreur
+    state.combo = 1;
+    state.timeLeft = Math.max(0.5, state.timeLeft - 2);
+    showFloatingText('❌ -2s', '#e63946');
+    updateHUD();
+    return;
+  }
+  if (ingId === 'poisson') GarbaAudio.sizzle(); else GarbaAudio.pop();
+  haptic('light'); // 🆕 vibration légère à chaque ajout
+  state.currentPlate.push(ingId);
+  renderOrderAndPlate();
+  if (state.currentPlate.length === state.currentOrder.length) completeOrder();
+}
+function clearPlate() { GarbaAudio.pop(); haptic('light'); state.currentPlate = state.autoAttieke ? ['attieke'] : []; renderOrderAndPlate(); }
+function completeOrder() {
+  clearInterval(state.timerInterval);
+  GarbaAudio.cash();
+  const timeSpent = state.maxTime - state.timeLeft;
+  if (timeSpent < 1.2) { state.timeLeft = Math.max(0.5, state.timeLeft); showFloatingText('⚠️ Trop rapide !', '#ffbe0b'); return; }
+  const rushMult = state.combo >= 4 ? 2 : 1;
+  const vipMult = state.currentClient.vip ? 1.5 : 1;
+  const earnedFCFA = Math.round((500 + state.combo * 100) * vipMult * rushMult * state.bonusTipMult);
+  const earnedTokens = Math.round(earnedFCFA * FCFA_TO_GARBA_RATE);
+  state.score += earnedFCFA;
+  state.runGarbaEarned += earnedTokens;
+  garbaPoints += earnedTokens;
+  state.combo += 1;
+  if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+  state.clientsInDistrict += 1;
+  state.totalClientsServed += 1;
+  saveProgress();
+  showFloatingText(`+${earnedFCFA} F (+${earnedTokens} pts)`, '#4ade80');
+  updateHUD();
+  haptic('medium'); // 🆕 vibration de validation
+  if (state.combo >= 4) haptic('heavy'); // 🆕 vibration forte pour combo élevé
+  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+  if (state.clientsInDistrict >= dist.target) setTimeout(triggerDistrictVictory, 450);
+  else setTimeout(spawnNextClient, 350);
+}
+function handleClientFail() {
+  GarbaAudio.error();
+  haptic('error'); // 🆕 vibration d'erreur
+  state.lives -= 1;
+  state.combo = 1;
+  updateHUD();
+  showFloatingText('😡 Trop lent !', '#e63946');
+  if (state.lives <= 0) setTimeout(triggerGameOver, 500);
+  else setTimeout(spawnNextClient, 450);
+}
+function saveProgress() {
+  if (state.score > bestScore) { bestScore = state.score; localStorage.setItem('garba_best_score', bestScore.toString()); }
+  localStorage.setItem('garba_airdrop_points', garbaPoints.toString());
+}
+
+/* ============================================================
+   10. VICTOIRE / BONUS / GAME OVER
+   ============================================================ */
+function triggerDistrictVictory() {
+  GarbaAudio.victory();
+  haptic('success'); // 🆕 vibration de succès
+  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+  document.getElementById('vic-sub').textContent = currentLang === 'fr' ? `Tu as conquis ${dist.name}` : `You conquered ${dist.name}`;
+  document.getElementById('vic-score').textContent = `${state.score.toLocaleString('fr-FR')} FCFA`;
+  document.getElementById('vic-garba').textContent = `+${state.runGarbaEarned.toLocaleString('fr-FR')} pts`;
+  document.getElementById('vic-combo').textContent = `x${state.maxCombo}`;
+  showScreen('screen-victory');
+}
+function selectBonus(type) {
+  state.selectedBonus = type;
+  document.querySelectorAll('.bonus-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('bonus-' + type).classList.add('selected');
+  haptic('light');
+}
+function nextDistrict() {
+  if (state.selectedBonus === 'patience') state.bonusPatience += 2;
+  if (state.selectedBonus === 'tips') state.bonusTipMult += 0.25;
+  if (state.selectedBonus === 'auto') state.autoAttieke = true;
+  state.districtIdx += 1;
+  state.clientsInDistrict = 0;
+  state.lives = Math.min(3, state.lives + 1);
+  showScreen('screen-game');
+  updateHUD();
+  spawnNextClient();
+}
+function triggerGameOver() {
+  haptic('error'); // 🆕 vibration de game over
+  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+  document.getElementById('go-score').textContent = `${state.score.toLocaleString('fr-FR')} FCFA`;
+  document.getElementById('go-garba').textContent = `+${state.runGarbaEarned.toLocaleString('fr-FR')} pts`;
+  document.getElementById('go-district').textContent = dist.name;
+  document.getElementById('go-clients').textContent = state.totalClientsServed;
+  showScreen('screen-gameover');
+  submitScoreToSupabase();
+}
+
+/* ============================================================
+   11. SOUMISSION SÉCURISÉE À SUPABASE
+   ============================================================ */
+async function submitScoreToSupabase() {
+  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) {
+    console.warn('Soumission annulée : prérequis manquants');
+    return;
+  }
+  try {
+    const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
+    const referrerId = localStorage.getItem('garba_referred_by') || null;
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+      body: {
+        action: 'submit',
+        initData: tg.initData,
+        sessionId: garbaSessionId,
+        score: Math.round(state.score),
+        pointsEarned: state.runGarbaEarned,
+        districtsConquered: state.districtIdx + 1,
+        clientsServed: state.totalClientsServed,
+        bestCombo: state.maxCombo,
+        quartierReached: dist.name,
+        earlyPlayer: isEarlyPlayer(),
+        referrerId,
+        sessionDurationMs: Date.now() - sessionStartTime
+      }
+    });
+    if (error) console.error('submit error', error);
+    else { console.log('Score soumis', data); garbaSessionId = null; }
+  } catch(e) { console.error('submit exception', e); }
+}
+
+/* ============================================================
+   12. LEADERBOARD
+   ============================================================ */
+async function showLeaderboard() {
+  const list = document.getElementById('lb-list');
+  list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
+  showScreen('screen-leaderboard');
+  if (!isSupabaseReady()) {
+    list.innerHTML = `<div class="lb-row me"><span>🏅 ${escapeHTML(playerName)} (toi)</span><span class="score">${garbaPoints.toLocaleString('fr-FR')} pts</span></div>
+      <p style="font-size:11px; color:#d4bfa8; margin-top:12px; text-align:center;">Classement mondial bientôt disponible.</p>`;
+    return;
+  }
+  try {
+    const { data, error } = await supabaseClient.from('leaderboard').select('*').order('total_score', { ascending: false }).limit(50);
+    if (error || !data || !data.length) {
+      list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Aucun score encore. Sois le premier !</div>';
+      return;
+    }
+    const best = {};
+    data.forEach(r => { if (!best[r.telegram_id] || r.total_score > best[r.telegram_id].total_score) best[r.telegram_id] = r; });
+    const top = Object.values(best).sort((a,b) => b.total_score - a.total_score).slice(0, 20);
+    list.innerHTML = '';
+    top.forEach((r, idx) => {
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx+1}`;
+      const isMe = r.telegram_id === telegramUserIdNum;
+      const name = escapeHTML(String(r.first_name || r.username || 'Anonyme'));
+      const early = r.early_player ? ' 🏅' : '';
+      const row = document.createElement('div');
+      row.className = 'lb-row' + (isMe ? ' me' : '');
+      row.innerHTML = `<span><strong>${medal}</strong> ${name}${early}${isMe ? ' (toi)' : ''}</span><span class="score">${r.total_score.toLocaleString('fr-FR')} F</span>`;
+      list.appendChild(row);
+    });
+  } catch(e) {
+    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
+  }
+}
+
+/* ============================================================
+   13. INVITATION & PARTAGE
+   ============================================================ */
+function inviteFriend() {
+  const link = buildReferralLink();
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('🔥 Viens gérer ton Garbadrome sur GARBA RUSH ! 🍽️🇨🇮')}`;
+  if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else if (navigator.share) navigator.share({ title: 'GARBA RUSH', text: '🔥 Rejoins GARBA RUSH à Abidjan !', url: link });
+  else if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => showFloatingText(t('toast_copied'), '#4ade80'));
+  haptic('light');
+}
+function shareScoreCard() {
+  const dist = DISTRICTS[state.districtIdx % DISTRICTS.length].name;
+  const canvas = document.createElement('canvas');
+  canvas.width = 720; canvas.height = 900;
+  const ctx = canvas.getContext('2d');
+  const bg = ctx.createLinearGradient(0,0,0,900);
+  bg.addColorStop(0,'#ff7e00'); bg.addColorStop(0.55,'#2b1a0e'); bg.addColorStop(1,'#140d07');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,720,900);
+  ctx.strokeStyle = '#ffbe0b'; ctx.lineWidth = 12; ctx.strokeRect(24,24,672,852);
+  let grade = "APPRENTI GARBA-MAN 🥄";
+  if (state.score >= 15000) grade = "PDG NATIONAL DU GARBA 👑";
+  else if (state.score >= 7500) grade = "MAÎTRE DU GARBADROME 🔥";
+  else if (state.score >= 2500) grade = "CHEF DE YOPOUGON 💪";
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.font = 'bold 50px sans-serif'; ctx.fillText('GARBA RUSH 🇨🇮', 360, 115);
+  ctx.font = '26px sans-serif'; ctx.fillText("Le Garbadrome d'Abidjan", 360, 160);
+  ctx.fillStyle = '#4ade80'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(grade, 360, 240);
+  ctx.fillStyle = '#ffbe0b'; ctx.font = 'bold 74px sans-serif'; ctx.fillText(`${state.score.toLocaleString('fr-FR')} FCFA`, 360, 355);
+  ctx.fillStyle = '#4ade80'; ctx.font = 'bold 36px sans-serif'; ctx.fillText(`+${state.runGarbaEarned.toLocaleString('fr-FR')} points gagnés`, 360, 415);
+  ctx.fillStyle = '#fff8f0'; ctx.font = '28px sans-serif';
+  ctx.fillText(`👤 Joueur : ${playerName}`, 360, 495);
+  ctx.fillText(`📍 Quartier : ${dist}`, 360, 545);
+  ctx.fillText(`🍽️ Clients : ${state.totalClientsServed} • Combo x${state.maxCombo}`, 360, 595);
+  ctx.fillStyle = '#ffbe0b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('Peux-tu battre mon record au Garbadrome ?', 360, 745);
+  ctx.fillStyle = '#cbb6a2'; ctx.font = '22px sans-serif'; ctx.fillText('GarbaCoin ($GARBA) • Abidjan', 360, 795);
+  canvas.toBlob(async (blob) => {
+    const file = new File([blob], 'score-garba-rush.png', { type: 'image/png' });
+    const text = `🔥 J'ai encaissé ${state.score} FCFA (+${state.runGarbaEarned} pts) sur GARBA RUSH à ${dist} ! 🇨🇮🍽️`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ title: 'Mon score GARBA RUSH', text, files: [file] }); return; } catch(e){}
+    }
+    const a = document.createElement('a');
+    a.download = 'score-garba-rush.png'; a.href = URL.createObjectURL(blob); a.click();
+    showFloatingText('Image téléchargée ! 📸');
+  }, 'image/png');
+}
+
+/* ============================================================
+   14. INITIALISATION
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('🚀 Garba Rush init...');
+  if (!tg) {
+    document.body.innerHTML = '<h2 style="color:#e63946; text-align:center; padding:40px; font-family:sans-serif;">⚠️ Ouvre ce jeu depuis Telegram (@GarbaRushGame_bot)</h2>';
+    return;
+  }
+  try {
+    renderHomePreview();
+    renderIngredientsGrid();
+    renderSkyline();
+    setLang('fr');
+    renderCountdown();
+    setInterval(renderCountdown, 60000);
+    checkEarlyPlayer();
+    captureReferral();
+    refreshWalletUI();
+    showScreen('screen-home');
+    console.log('✅ Prêt !');
+  } catch(e) {
+    console.error('💥 Erreur init:', e);
+    document.body.innerHTML = `<div style="color:#e63946; text-align:center; padding:40px;"><h3>💥 Erreur</h3><p>${escapeHTML(e.message)}</p></div>`;
+  }
+});
+</script>
 </body>
 </html>
