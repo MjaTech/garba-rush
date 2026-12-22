@@ -107,7 +107,7 @@ body {
 .early-tag { color: var(--accent-green); font-weight: bold; font-size: 13px; }
 .disclaimer { text-align: center; font-size: 11px; color: #888; margin-top: 14px; }
 
-/* ===== GAME (COMPACTÉ) ===== */
+/* ===== GAME (COMPACT + FLUIDE) ===== */
 #screen-game { background: linear-gradient(180deg, #ff9500 0%, #ffbe0b 55%, #b8a03a 100%); color: #000; }
 .hud {
   position: fixed; top: 0; left: 0; right: 0; z-index: 150;
@@ -128,6 +128,14 @@ body {
 }
 .combo-pop { animation: comboPop 0.4s ease-out; }
 
+/* 🆕 Pulse du score */
+@keyframes scorePulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); color: #fff; text-shadow: 0 0 8px var(--accent-green); }
+  100% { transform: scale(1); }
+}
+.score-pulse { animation: scorePulse 0.35s ease-out; }
+
 .rush-banner {
   position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
   background: var(--accent-red); color: #fff; font-weight: bold; font-size: 12px;
@@ -135,8 +143,14 @@ body {
 }
 .rush-banner.active { display: block; }
 
-/* Zone client compacte */
+/* Zone client avec entrée animée */
+@keyframes clientEnter {
+  0% { opacity: 0; transform: translateY(-12px) scale(0.85); }
+  60% { transform: translateY(2px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 .client-zone { text-align: center; margin-top: 2px; }
+.client-zone.enter { animation: clientEnter 0.4s cubic-bezier(.34,1.56,.64,1); }
 .client-avatar-wrap { position: relative; display: inline-block; }
 .client-avatar {
   width: 60px; height: 60px; border-radius: 50%;
@@ -164,10 +178,10 @@ body {
   width: 40px; height: 40px; border-radius: 50%;
   background: #fff; border: 2px solid #000; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s;
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
 }
-.bubble-item img { width: 100%; height: 100%; object-fit: cover; }
-.bubble-item.done { opacity: 0.35; filter: grayscale(1); }
+.bubble-item img { width: 100%; height: 100%; object-fit: cover; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2)); }
+.bubble-item.done { opacity: 0.3; filter: grayscale(1); transform: scale(0.92); }
 
 /* Timer */
 .timer-bar {
@@ -175,17 +189,10 @@ body {
   border-radius: 8px; margin: 0 auto 6px; overflow: hidden;
   border: 1px solid #000;
 }
-.timer-fill { height: 100%; width: 100%; background: var(--accent-green); transition: width 0.1s linear; }
+.timer-fill { height: 100%; width: 100%; background: var(--accent-green); will-change: width; }
 
-@keyframes timerShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-2px); }
-  75% { transform: translateX(2px); }
-}
-@keyframes timerBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
+@keyframes timerShake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-2px);} 75%{transform:translateX(2px);} }
+@keyframes timerBlink { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
 .timer-fill.urgent {
   background: repeating-linear-gradient(45deg, #e63946, #e63946 5px, #ff0000 5px, #ff0000 10px);
   animation: timerShake 0.2s infinite, timerBlink 0.4s infinite;
@@ -204,17 +211,24 @@ body {
   background: #fff; border: 2px solid var(--accent-gold); overflow: hidden;
 }
 .plate-mini img { width: 100%; height: 100%; object-fit: cover; }
+/* 🆕 pop-in du nouvel ingrédient */
+@keyframes popIn {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  70% { transform: scale(1.25) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.plate-mini.pop-in { animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1); }
 
-/* Bouton vider */
 .trash-btn {
   display: block; margin: 0 auto 2px;
   background: var(--accent-red); color: #fff; border: none;
   padding: 6px 16px; border-radius: 20px; font-weight: bold; cursor: pointer;
-  font-size: 12px;
+  font-size: 12px; transition: transform 0.1s;
 }
+.trash-btn:active { transform: scale(0.92); }
 .plate-label { text-align: center; font-weight: bold; color: #1a120a; margin-bottom: 2px; font-size: 11px; }
 
-/* Grille ingrédients (RÉDUITE) */
+/* Grille ingrédients */
 .ingredients-grid {
   display: grid; grid-template-columns: repeat(3, 1fr);
   gap: 6px; padding: 8px; background: #140d07;
@@ -224,9 +238,9 @@ body {
   background: #fff8f0; border: none; border-radius: 10px;
   padding: 5px 2px; cursor: pointer;
   display: flex; flex-direction: column; align-items: center;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3); transition: transform 0.08s ease;
 }
-.ing-card:active { transform: scale(0.95); }
+.ing-card:active { transform: scale(0.93); }
 .ing-card .ing-circle {
   width: 42px; height: 42px; border-radius: 50%;
   background: #fff; border: 2px solid #000; overflow: hidden;
@@ -237,8 +251,7 @@ body {
 
 /* ===== VICTORY / GAMEOVER ===== */
 #screen-victory, #screen-gameover, #screen-leaderboard {
-  background: radial-gradient(circle at 50% 30%, #3a2410, #140d07);
-  text-align: center;
+  background: radial-gradient(circle at 50% 30%, #3a2410, #140d07); text-align: center;
 }
 .big-title { font-size: 28px; font-weight: 900; margin: 10px 0; }
 .big-title.green { color: var(--accent-green); }
@@ -250,15 +263,12 @@ body {
   display: inline-block; width: 46%; margin: 6px 1%;
   background: #2b1a0e; color: var(--accent-gold);
   border: 2px solid transparent; border-radius: 14px;
-  padding: 12px 6px; font-weight: bold; font-size: 13px; cursor: pointer;
+  padding: 12px 6px; font-weight: bold; font-size: 13px; cursor: pointer; transition: all 0.15s;
 }
-.bonus-btn.selected { border-color: var(--accent-green); background: rgba(74,222,128,0.15); color: var(--accent-green); }
+.bonus-btn.selected { border-color: var(--accent-green); background: rgba(74,222,128,0.15); color: var(--accent-green); transform: scale(1.03); }
 
 /* ===== LEADERBOARD ===== */
-.lb-row {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 14px; border-bottom: 1px solid #3d2a1a; font-size: 14px;
-}
+.lb-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #3d2a1a; font-size: 14px; }
 .lb-row.me { background: rgba(74,222,128,0.12); border-radius: 10px; border: 1px solid var(--accent-green); }
 .lb-row .score { color: var(--accent-green); font-weight: bold; }
 
@@ -269,20 +279,25 @@ body {
   animation: floatUp 0.8s ease-out forwards; z-index: 9999;
   text-shadow: 0 2px 6px rgba(0,0,0,0.6);
 }
-@keyframes floatUp {
-  0% { opacity: 1; transform: translate(-50%, 0); }
-  100% { opacity: 0; transform: translate(-50%, -70px); }
-}
+@keyframes floatUp { 0%{opacity:1;transform:translate(-50%,0);} 100%{opacity:0;transform:translate(-50%,-70px);} }
 .hidden { display: none !important; }
+
+/* 🆕 Accessibilité : respecte les préférences de mouvement */
+@media (prefers-reduced-motion: reduce) {
+  *, .screen.active, .client-zone.enter, .plate-mini.pop-in,
+  .combo-pop, .score-pulse, .timer-fill.urgent, .float-msg {
+    animation: none !important; transition: none !important;
+  }
+}
 </style>
 </head>
 <body>
 
 <div class="top-bar">
-  <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
+  <button class="sound-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Activer/désactiver le son">🔊</button>
   <div class="lang-toggle">
-    <button id="btn-fr" class="active" onclick="setLang('fr')">FR</button>
-    <button id="btn-en" onclick="setLang('en')">EN</button>
+    <button id="btn-fr" class="active" onclick="setLang('fr')" aria-label="Français">FR</button>
+    <button id="btn-en" onclick="setLang('en')" aria-label="English">EN</button>
   </div>
 </div>
 
@@ -295,7 +310,6 @@ body {
 </div>
 <div class="rush-banner" id="rush-banner" data-i18n="rushBanner">🔥 HEURE DE POINTE — GARBA SHOW x2 🔥</div>
 
-<!-- HOME -->
 <div class="screen active" id="screen-home">
   <div class="home-frame">
     <div class="countdown-pill" id="countdown-box">🪙 Token GARBA bientôt</div>
@@ -320,9 +334,8 @@ body {
   </div>
 </div>
 
-<!-- GAME -->
 <div class="screen" id="screen-game">
-  <div class="client-zone">
+  <div class="client-zone" id="client-zone">
     <div class="client-avatar-wrap">
       <div class="client-avatar" id="client-avatar">😀</div>
       <div class="client-crown hidden" id="client-vip">👑</div>
@@ -341,7 +354,6 @@ body {
   <div class="ingredients-grid" id="ingredients-grid"></div>
 </div>
 
-<!-- VICTORY -->
 <div class="screen" id="screen-victory">
   <div class="big-title green" data-i18n="conqueredTitle">🎉 QUARTIER CONQUIS !</div>
   <p class="stat-line" id="vic-sub"></p>
@@ -356,7 +368,6 @@ body {
   <button class="btn btn-secondary" onclick="shareScoreCard()" data-i18n="shareScore">📸 Partager mon score</button>
 </div>
 
-<!-- GAME OVER -->
 <div class="screen" id="screen-gameover">
   <div class="big-title red" data-i18n="gameOverTitle">💀 C'EST GÂTÉ !</div>
   <p class="stat-line" data-i18n="gameOverSub">Les clients ont fui le Garbadrome...</p>
@@ -369,7 +380,6 @@ body {
   <button class="btn btn-secondary" onclick="showScreen('screen-home')" data-i18n="backHome">🏠 Accueil</button>
 </div>
 
-<!-- LEADERBOARD -->
 <div class="screen" id="screen-leaderboard">
   <div class="big-title green" data-i18n="lbTitle">🏆 CLASSEMENT MONDIAL</div>
   <p class="stat-line" data-i18n="lbSub">Top Garba-Men (points)</p>
@@ -404,6 +414,8 @@ let currentLang = 'fr';
 let garbaSessionId = null;
 let sessionStartTime = 0;
 let soundOn = true;
+let rafId = null;            // 🆕 handle du requestAnimationFrame
+let lastHudScore = -1;       // 🆕 pour détecter le changement de score
 let telegramUserIdNum = tg?.initDataUnsafe?.user?.id || 0;
 let playerName = tg?.initDataUnsafe?.user?.first_name || 'Abidjan';
 
@@ -612,7 +624,7 @@ function renderHomePreview() {
   INGREDIENTS.forEach(ing => {
     const d = document.createElement('div');
     d.className = 'ing-circle';
-    d.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}">`;
+    d.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}" loading="eager">`;
     p.appendChild(d);
   });
 }
@@ -622,8 +634,9 @@ function renderIngredientsGrid() {
   INGREDIENTS.forEach(ing => {
     const btn = document.createElement('button');
     btn.className = 'ing-card';
+    btn.setAttribute('aria-label', `Ajouter ${currentLang === 'fr' ? ing.nameFr : ing.nameEn}`);
     btn.onclick = () => addIngredient(ing.id);
-    btn.innerHTML = `<div class="ing-circle"><img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}"></div><span>${escapeHTML(currentLang === 'fr' ? ing.nameFr : ing.nameEn)}</span>`;
+    btn.innerHTML = `<div class="ing-circle"><img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}" loading="lazy"></div><span>${escapeHTML(currentLang === 'fr' ? ing.nameFr : ing.nameEn)}</span>`;
     grid.appendChild(btn);
   });
 }
@@ -642,7 +655,7 @@ let state = {
   isDaily: false, selectedBonus: 'patience',
   bonusPatience: 0, bonusTipMult: 1, autoAttieke: false,
   currentOrder: [], currentPlate: [], currentClient: null,
-  timeLeft: 13, maxTime: 13, timerInterval: null
+  timeLeft: 13, maxTime: 13, orderStart: 0
 };
 function startGameSession() {
   if (!tg || !tg.initData) return;
@@ -655,14 +668,15 @@ function startGameSession() {
   }
 }
 function startGame(isDaily = false) {
-  clearInterval(state.timerInterval);
+  cancelAnimationFrame(rafId);
   state = {
     score: 0, runGarbaEarned: 0, combo: 1, maxCombo: 1, lives: 3,
     districtIdx: 0, clientsInDistrict: 0, totalClientsServed: 0,
     isDaily, selectedBonus: 'patience', bonusPatience: 0, bonusTipMult: 1, autoAttieke: false,
     currentOrder: [], currentPlate: [], currentClient: null,
-    timeLeft: 13, maxTime: 13, timerInterval: null
+    timeLeft: 13, maxTime: 13, orderStart: 0
   };
+  lastHudScore = -1;
   renderIngredientsGrid();
   showScreen('screen-game');
   startGameSession();
@@ -673,17 +687,25 @@ function updateHUD() {
   const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set('hud-district', state.isDaily ? '🔥 DÉFI' : dist.name);
-  set('hud-score', `${state.score.toLocaleString('fr-FR')} F`);
   set('hud-clients', `${state.clientsInDistrict}/${dist.target}`);
   set('hud-lives', '❤️'.repeat(state.lives) + '🖤'.repeat(Math.max(0, 3 - state.lives)));
   document.getElementById('rush-banner').classList.toggle('active', state.combo >= 4);
+
+  // 🆕 pulse du score quand il change
+  const scoreEl = document.getElementById('hud-score');
+  if (state.score !== lastHudScore) {
+    scoreEl.textContent = `${state.score.toLocaleString('fr-FR')} F`;
+    if (lastHudScore >= 0) {
+      scoreEl.classList.remove('score-pulse'); void scoreEl.offsetWidth; scoreEl.classList.add('score-pulse');
+    }
+    lastHudScore = state.score;
+  }
+
   const comboEl = document.getElementById('hud-combo');
   const newText = `x${state.combo}`;
   if (comboEl.textContent !== newText) {
     comboEl.textContent = newText;
-    comboEl.classList.remove('combo-pop');
-    void comboEl.offsetWidth;
-    comboEl.classList.add('combo-pop');
+    comboEl.classList.remove('combo-pop'); void comboEl.offsetWidth; comboEl.classList.add('combo-pop');
   }
 }
 function generateOrder() {
@@ -695,7 +717,7 @@ function generateOrder() {
   return order;
 }
 function spawnNextClient() {
-  clearInterval(state.timerInterval);
+  cancelAnimationFrame(rafId);
   const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
   state.currentClient = CLIENTS[Math.floor(Math.random() * CLIENTS.length)];
   state.currentOrder = generateOrder();
@@ -704,31 +726,42 @@ function spawnNextClient() {
   document.getElementById('client-name').textContent = state.currentClient.name;
   document.getElementById('client-vip').classList.toggle('hidden', !state.currentClient.vip);
   document.getElementById('client-quote').textContent = state.currentClient.quote;
+  // 🆕 animation d'entrée du client
+  const zone = document.getElementById('client-zone');
+  zone.classList.remove('enter'); void zone.offsetWidth; zone.classList.add('enter');
+
   state.maxTime = dist.baseTime + state.bonusPatience - (state.currentClient.vip ? 1 : 0);
-  state.timeLeft = state.maxTime;
-  renderOrderAndPlate();
+  renderOrderAndPlate(false);
   startClientTimer();
 }
+/* 🆕 Timer fluide via requestAnimationFrame + horloge réelle (anti-triche) */
 function startClientTimer() {
+  cancelAnimationFrame(rafId);
   const fill = document.getElementById('timer-fill');
   fill.classList.remove('urgent');
-  state.timerInterval = setInterval(() => {
-    state.timeLeft -= 0.1;
+  state.orderStart = Date.now();
+  state.timeLeft = state.maxTime;
+  function loop() {
+    const elapsed = (Date.now() - state.orderStart) / 1000;
+    state.timeLeft = state.maxTime - elapsed;
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0; fill.style.width = '0%';
+      handleClientFail();
+      return;
+    }
     const pct = Math.max(0, (state.timeLeft / state.maxTime) * 100);
     fill.style.width = pct + '%';
     if (pct < 20) {
-      if (!fill.classList.contains('urgent')) {
-        fill.classList.add('urgent');
-        haptic('warning');
-      }
+      if (!fill.classList.contains('urgent')) { fill.classList.add('urgent'); haptic('warning'); }
     } else {
       fill.classList.remove('urgent');
       fill.style.background = pct > 50 ? 'var(--accent-green)' : 'var(--accent-gold)';
     }
-    if (state.timeLeft <= 0) { clearInterval(state.timerInterval); handleClientFail(); }
-  }, 100);
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
 }
-function renderOrderAndPlate() {
+function renderOrderAndPlate(animateLast = false) {
   const orderEl = document.getElementById('order-items');
   orderEl.innerHTML = '';
   const plateCopy = [...state.currentPlate];
@@ -747,10 +780,10 @@ function renderOrderAndPlate() {
   plateEl.innerHTML = '';
   if (state.currentPlate.length === 0) { ph.style.display = 'inline'; return; }
   ph.style.display = 'none';
-  state.currentPlate.forEach(ingId => {
-    const ing = INGREDIENTS.find(i => i.id === ingId);
+  state.currentPlate.forEach((ingId, i) => {
+    const ing = INGREDIENTS.find(x => x.id === ingId);
     const item = document.createElement('div');
-    item.className = 'plate-mini';
+    item.className = 'plate-mini' + (animateLast && i === state.currentPlate.length - 1 ? ' pop-in' : '');
     item.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}">`;
     plateEl.appendChild(item);
   });
@@ -759,10 +792,9 @@ function addIngredient(ingId) {
   const needed = state.currentOrder.filter(x => x === ingId).length;
   const have = state.currentPlate.filter(x => x === ingId).length;
   if (needed === 0 || have >= needed) {
-    GarbaAudio.error();
-    haptic('error');
+    GarbaAudio.error(); haptic('error');
     state.combo = 1;
-    state.timeLeft = Math.max(0.5, state.timeLeft - 2);
+    state.orderStart -= 2000; // pénalité de 2s sur l'horloge réelle
     showFloatingText('❌ -2s', '#e63946');
     updateHUD();
     return;
@@ -770,15 +802,19 @@ function addIngredient(ingId) {
   if (ingId === 'poisson') GarbaAudio.sizzle(); else GarbaAudio.pop();
   haptic('light');
   state.currentPlate.push(ingId);
-  renderOrderAndPlate();
+  renderOrderAndPlate(true); // 🆕 seul le nouvel ingrédient pop
   if (state.currentPlate.length === state.currentOrder.length) completeOrder();
 }
-function clearPlate() { GarbaAudio.pop(); haptic('light'); state.currentPlate = state.autoAttieke ? ['attieke'] : []; renderOrderAndPlate(); }
+function clearPlate() {
+  GarbaAudio.pop(); haptic('light');
+  state.currentPlate = state.autoAttieke ? ['attieke'] : [];
+  renderOrderAndPlate(false);
+}
 function completeOrder() {
-  clearInterval(state.timerInterval);
+  cancelAnimationFrame(rafId);
   GarbaAudio.cash();
   const timeSpent = state.maxTime - state.timeLeft;
-  if (timeSpent < 1.2) { state.timeLeft = Math.max(0.5, state.timeLeft); showFloatingText('⚠️ Trop rapide !', '#ffbe0b'); return; }
+  if (timeSpent < 1.2) { state.orderStart -= 1500; showFloatingText('⚠️ Trop rapide !', '#ffbe0b'); startClientTimer(); return; }
   const rushMult = state.combo >= 4 ? 2 : 1;
   const vipMult = state.currentClient.vip ? 1.5 : 1;
   const earnedFCFA = Math.round((500 + state.combo * 100) * vipMult * rushMult * state.bonusTipMult);
@@ -800,10 +836,9 @@ function completeOrder() {
   else setTimeout(spawnNextClient, 350);
 }
 function handleClientFail() {
-  GarbaAudio.error();
-  haptic('error');
-  state.lives -= 1;
-  state.combo = 1;
+  cancelAnimationFrame(rafId);
+  GarbaAudio.error(); haptic('error');
+  state.lives -= 1; state.combo = 1;
   updateHUD();
   showFloatingText('😡 Trop lent !', '#e63946');
   if (state.lives <= 0) setTimeout(triggerGameOver, 500);
@@ -816,8 +851,7 @@ function saveProgress() {
 
 /* ===== VICTOIRE / GAMEOVER ===== */
 function triggerDistrictVictory() {
-  GarbaAudio.victory();
-  haptic('success');
+  GarbaAudio.victory(); haptic('success');
   const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
   document.getElementById('vic-sub').textContent = currentLang === 'fr' ? `Tu as conquis ${dist.name}` : `You conquered ${dist.name}`;
   document.getElementById('vic-score').textContent = `${state.score.toLocaleString('fr-FR')} FCFA`;
@@ -835,12 +869,9 @@ function nextDistrict() {
   if (state.selectedBonus === 'patience') state.bonusPatience += 2;
   if (state.selectedBonus === 'tips') state.bonusTipMult += 0.25;
   if (state.selectedBonus === 'auto') state.autoAttieke = true;
-  state.districtIdx += 1;
-  state.clientsInDistrict = 0;
+  state.districtIdx += 1; state.clientsInDistrict = 0;
   state.lives = Math.min(3, state.lives + 1);
-  showScreen('screen-game');
-  updateHUD();
-  spawnNextClient();
+  showScreen('screen-game'); updateHUD(); spawnNextClient();
 }
 function triggerGameOver() {
   haptic('error');
@@ -855,34 +886,23 @@ function triggerGameOver() {
 
 /* ===== SUPABASE ===== */
 async function submitScoreToSupabase() {
-  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) {
-    console.warn('Soumission annulée');
-    return;
-  }
+  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) { console.warn('Soumission annulée'); return; }
   try {
     const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
     const referrerId = localStorage.getItem('garba_referred_by') || null;
     const { data, error } = await supabaseClient.functions.invoke('submit-score', {
       body: {
-        action: 'submit',
-        initData: tg.initData,
-        sessionId: garbaSessionId,
-        score: Math.round(state.score),
-        pointsEarned: state.runGarbaEarned,
-        districtsConquered: state.districtIdx + 1,
-        clientsServed: state.totalClientsServed,
-        bestCombo: state.maxCombo,
-        quartierReached: dist.name,
-        earlyPlayer: isEarlyPlayer(),
-        referrerId,
-        sessionDurationMs: Date.now() - sessionStartTime
+        action: 'submit', initData: tg.initData, sessionId: garbaSessionId,
+        score: Math.round(state.score), pointsEarned: state.runGarbaEarned,
+        districtsConquered: state.districtIdx + 1, clientsServed: state.totalClientsServed,
+        bestCombo: state.maxCombo, quartierReached: dist.name, earlyPlayer: isEarlyPlayer(),
+        referrerId, sessionDurationMs: Date.now() - sessionStartTime
       }
     });
     if (error) console.error('submit error', error);
     else { console.log('Score soumis', data); garbaSessionId = null; }
   } catch(e) { console.error('submit exception', e); }
 }
-
 async function showLeaderboard() {
   const list = document.getElementById('lb-list');
   list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
@@ -912,9 +932,7 @@ async function showLeaderboard() {
       row.innerHTML = `<span><strong>${medal}</strong> ${name}${early}${isMe ? ' (toi)' : ''}</span><span class="score">${r.total_score.toLocaleString('fr-FR')} F</span>`;
       list.appendChild(row);
     });
-  } catch(e) {
-    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
-  }
+  } catch(e) { list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>'; }
 }
 
 /* ===== INVITATION / PARTAGE ===== */
