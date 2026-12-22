@@ -127,31 +127,24 @@
   </div>
 
   <script>
-    // ==========================================
+        // ==========================================
     // 0. CONFIGURATION & SÉCURITÉ
     // ==========================================
     window.GARBA_CONFIG = {
       TOKEN_NAME: "GARBA",
-      TOKEN_LAUNCH_DATE: "2024-12-31T00:00:00Z", // À ADAPTER
-      EARLY_PLAYER_DEADLINE: "2024-12-31T00:00:00Z", // À ADAPTER
-      BOT_USERNAME: "ton_bot_username", // À ADAPTER
-      APP_NAME: "app" // À ADAPTER
+      TOKEN_LAUNCH_DATE: "2027-02-22T00:00:00Z", 
+      EARLY_PLAYER_DEADLINE: "2027-02-22T00:00:00Z", 
+      BOT_USERNAME: "GarbaRushGame_bot", 
+      APP_NAME: "GarbaRush" 
     };
 
-    // Initialisation Supabase (Remplace par tes vraies clés)
-    const SUPABASE_URL = "https://ton-projet.supabase.co";
-    const SUPABASE_ANON_KEY = "ta-cle-anon-publique";
-    const supabaseClient = typeof supabase !== 'undefined' ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      // Sécurité : Force la couleur de la barre d'état pour éviter le spoofing d'UI
-      tg.setHeaderColor('#140d07');
-      tg.setBackgroundColor('#140d07');
-    }
-
+    // Initialisation Supabase avec TES identifiants
+    const SUPABASE_URL = "https://sjdthcbbtmicjurrwbwi.supabase.co"; 
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqZHRoY2JidG1pY2p1cnJ3YndpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjU1NzIsImV4cCI6MjExMzQ0MTU3Mn0.XJo4Z_InJccf08owqMWH-7T0QSmqRD9kcoVF-pM5eqs"; 
+    
+    const supabaseClient = typeof supabase !== 'undefined' 
+      ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) 
+      : null;
     // ==========================================
     // 1. ÉTAT GLOBAL & VARIABLES SÉCURISÉES
     // ==========================================
