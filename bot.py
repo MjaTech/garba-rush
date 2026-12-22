@@ -8,12 +8,10 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger("GarbaRush")
 
-# ===== CONFIGURATION =====
 TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 GAME_URL = os.environ.get("GAME_URL", "").strip()
 
-# Garde-fou : Telegram EXIGE du HTTPS pour les Mini Apps
-if TOKEN.startswith("COLLE_") or not TOKEN:
+if not TOKEN or TOKEN.startswith("COLLE_"):
     log.warning("⚠️ BOT_TOKEN non défini — définis la variable d'environnement BOT_TOKEN.")
 if GAME_URL and not GAME_URL.startswith("https://"):
     log.error("❌ GAME_URL doit être en HTTPS (exigence Telegram). URL actuelle: %s", GAME_URL)
@@ -21,27 +19,15 @@ if GAME_URL and not GAME_URL.startswith("https://"):
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
 
-
-@app.route("/")
+@app.route('/')
 def health_check():
     return "GarbaRushGame_bot est en ligne !", 200
-
 
 def run_web():
     port = int(os.environ.get("PORT", 8080))
     app.run(host="0.0.0.0", port=port)
 
-
-def build_play_markup():
-    markup = InlineKeyboardMarkup()
-    markup.add(InlineKeyboardButton(
-        text="🎮 Jouer / Play Garba Rush",
-        web_app=WebAppInfo(url=GAME_URL)
-    ))
-    return markup
-
-
-@bot.message_handler(commands=["start"])
+@bot.message_handler(commands=['start'])
 def send_welcome(message):
     text = (
         "🍛 <em>Bienvenue au Garbadrome, Chef !</em>\n"
@@ -51,12 +37,15 @@ def send_welcome(message):
         "Serve customers fast, climb the leaderboard, and earn <em>$GARBA</em> rewards!\n\n"
         "👇 <em>Lance le jeu / Start playing:</em>"
     )
+    markup = InlineKeyboardMarkup()
+    markup.add(InlineKeyboardButton(
+        text="🎮 Jouer / Play Garba Rush",
+        web_app=WebAppInfo(url=GAME_URL)
+    ))
     try:
-        bot.send_message(message.chat.id, text,
-                         parse_mode="Markdown", reply_markup=build_play_markup())
-    except Exception as e:  # ne jamais crasher le polling
+        bot.send_message(message.chat.id, text, parse_mode="Markdown", reply_markup=markup)
+    except Exception as e:
         log.exception("Erreur send_welcome: %s", e)
-
 
 if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
