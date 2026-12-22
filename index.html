@@ -12,7 +12,7 @@
        ============================================================ -->
   <script>
   window.GARBA_CONFIG = {
-  TOKEN_LAUNCH_DATE: '2026-02-22T20:00:00Z',
+  TOKEN_LAUNCH_DATE: '' /* date à définir */,
   EARLY_PLAYER_DEADLINE: '2026-02-21T23:59:59Z',
   TOKEN_NAME: 'GARBA',
   TELEGRAM_CHANNEL: 'https://t.me/GarbaCoinChat',
@@ -414,7 +414,7 @@
 
       <h1>GARBA RUSH</h1>
       <div class="subtitle" data-i18n="subtitle">Le Garbadrome d'Abidjan</div>
-      <div class="tagline" data-i18n="tagline">Sers le meilleur garba du Garbadrome !</div>
+      <div class="tagline" data-i18n="tagline">Compose le garba de chaque client avant la fin du temps !</div>
 
       <button class="btn-primary" onclick="startGame(false)" data-i18n="play">▶ Jouer</button>
 
@@ -442,6 +442,7 @@
           <span data-i18n="friendsLabel">👥 Amis invités :</span>
           <strong id="home-friends-count" style="color:#ffbe0b; font-size:13px;">0</strong>
         </div>
+        <div data-i18n="disclaimer" style="font-size:10px; color:var(--text-muted);">Points et FCFA fictifs, sans valeur en argent.</div>
       </div>
     </div>
   </div>
@@ -643,7 +644,8 @@ let currentLang = 'fr';
 const i18n = {
   fr: {
     subtitle: "Le Garbadrome d'Abidjan",
-    tagline: "Sers le meilleur garba du Garbadrome !",
+    tagline: "Compose le garba de chaque client avant la fin du temps !",
+    disclaimer: "Points et FCFA fictifs, sans valeur en argent.",
     play: "▶ Jouer",
     daily: "🔥 Défi du jour",
     invite: "🎁 Inviter (+500 pts)",
@@ -677,7 +679,8 @@ const i18n = {
   },
   en: {
     subtitle: "Abidjan's Street Garbadrome",
-    tagline: "Serve the best garba in Abidjan!",
+    tagline: "Build each customer's garba before time runs out!",
+    disclaimer: "Points and FCFA are fictional, with no cash value.",
     play: "▶ Play",
     daily: "🔥 Daily Challenge",
     invite: "🎁 Invite (+500 pts)",
@@ -750,6 +753,7 @@ function renderCountdown() {
   const tokenName = window.GARBA_CONFIG.TOKEN_NAME;
   try {
     const launch = new Date(window.GARBA_CONFIG.TOKEN_LAUNCH_DATE).getTime();
+    if (isNaN(launch)) { el.textContent = t('countdown_soon', { t: tokenName }); return; }
     const diff = launch - Date.now();
     if (diff <= 0) {
       el.textContent = t('countdown_live', { t: tokenName });
@@ -1278,7 +1282,7 @@ async function showLeaderboard() {
     top.forEach((r, idx) => {
       const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
       const isMe = r.telegram_id === telegramUserIdNum;
-      const name = r.first_name || r.username || 'Anonyme';
+      const name = String(r.first_name || r.username || 'Anonyme').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
       const early = r.early_player ? ' 🏅' : '';
       const row = document.createElement('div');
       row.className = `lb-row ${isMe ? 'me' : ''}`;
