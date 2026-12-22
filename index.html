@@ -552,6 +552,25 @@ try {
 function isSupabaseReady() { return !!supabaseClient; }
 
 // ==========================================
+// 0.5 SESSION DE PARTIE (anti-triche serveur)
+// ==========================================
+let garbaSessionId = null;
+
+async function startGameSession() {
+  if (!isSupabaseReady()) return;
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+      body: { action: 'start' }
+    });
+    if (error) throw error;
+    garbaSessionId = data.sessionId;
+  } catch (e) {
+    console.warn('start session:', e);
+    garbaSessionId = null;
+  }
+}
+
+// ==========================================
 // 1. TELEGRAM & PROFIL JOUEUR
 // ==========================================
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -995,6 +1014,7 @@ function startGame(isDaily = false) {
 
   renderIngredientsGrid();
   showScreen('screen-game');
+  startGameSession();
   updateHUD();
   spawnNextClient();
 }
@@ -1225,20 +1245,26 @@ function triggerGameOver() {
 // 9. LEADERBOARD SUPABASE
 // ==========================================
 async function submitScoreToSupabase() {
-  if (!isSupabaseReady() || !tg || !tg.initData) return;
+  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) return;
   try {
     const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-    const { error } = await supabaseClient.functions.invoke('submit-score', {
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
       body: {
+        action: 'submit',
+        sessionId: garbaSessionId,
         initData: tg.initData,
-        score: Math.round(state.score),
-        clients: state.totalClientsServed,
-        combo: state.maxCombo,
-        district: dist.name,
-        early: isEarlyPlayer()
+        total_score: Math.round(state.score),
+        clients_served: state.totalClientsServed,
+        best_combo: state.maxCombo,
+        quartier_reached: dist.name,
+        early_player: isEarlyPlayer()
       }
     });
-    if (error) console.warn('submit score:', error);
+    if (error) {
+      console.warn('submit score:', error);
+    } else {
+      garbaSessionId = null; // évite toute double soumission
+    }
   } catch (e) { console.warn('submit score:', e); }
 }
 
