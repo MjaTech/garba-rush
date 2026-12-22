@@ -291,6 +291,115 @@ body {
   100% { opacity: 0; transform: translate(-50%, -70px); }
 }
 .hidden { display: none !important; }
+  /* ============================================================
+   OPTIMISATION HAUTEUR — Tout visible sans scroller
+   ============================================================ */
+
+/* Padding général réduit */
+.screen { padding: 58px 12px 14px !important; }
+
+/* Zone client compacte */
+.client-zone { margin-top: 4px !important; }
+.client-avatar { 
+  width: 68px !important; 
+  height: 68px !important; 
+  font-size: 38px !important; 
+}
+.client-name { 
+  padding: 3px 14px !important; 
+  font-size: 14px !important; 
+}
+.client-quote { 
+  margin: 6px 0 !important; 
+  font-size: 13px !important; 
+}
+
+/* Barre de commande (bulles) réduite */
+.order-bar { 
+  padding: 5px !important; 
+  gap: 6px !important; 
+  margin: 0 auto 8px !important; 
+}
+.bubble-item { 
+  width: 44px !important; 
+  height: 44px !important; 
+}
+
+/* Timer plus fin */
+.timer-bar { 
+  height: 10px !important; 
+  margin: 0 auto 6px !important; 
+}
+
+/* Supprime les cœurs en double sous le timer */
+#hud-lives-inline { display: none !important; }
+
+/* Assiette compacte */
+.plate-zone { 
+  min-height: 52px !important; 
+  padding: 8px !important; 
+  margin: 0 auto 6px !important; 
+}
+.plate-mini { 
+  width: 34px !important; 
+  height: 34px !important; 
+}
+
+/* Bouton Vider réduit */
+.trash-btn { 
+  padding: 7px 18px !important; 
+  margin: 0 auto 4px !important; 
+  font-size: 13px !important; 
+}
+
+/* Label TON PLAT réduit */
+#screen-game > div[style*="font-weight:bold"] { 
+  font-size: 12px !important; 
+  margin-bottom: 4px !important; 
+}
+
+/* Skyline masquée (gain de 80px) */
+.skyline { display: none !important; }
+
+/* Grille ingrédients compacte */
+.ingredients-grid { 
+  gap: 8px !important; 
+  padding: 10px !important; 
+  border-radius: 16px 16px 0 0 !important; 
+}
+.ing-card { 
+  padding: 7px 4px !important; 
+  border-radius: 12px !important; 
+}
+.ing-card .ing-circle { 
+  width: 50px !important; 
+  height: 50px !important; 
+  margin-bottom: 4px !important; 
+}
+.ing-card span { 
+  font-size: 11px !important; 
+}
+
+/* HUD compact */
+.hud { 
+  padding: 50px 6px 6px !important; 
+  font-size: 10px !important; 
+}
+.hud .h-val { font-size: 13px !important; }
+.hud .lives { font-size: 14px !important; }
+.hud .h-label { font-size: 8px !important; }
+
+/* Top bar compacte */
+.top-bar { padding: 8px 12px !important; }
+.sound-btn { 
+  width: 38px !important; 
+  height: 38px !important; 
+  font-size: 17px !important; 
+}
+.lang-toggle button { 
+  padding: 5px 10px !important; 
+  font-size: 11px !important; 
+}
 </style>
 </head>
 <body>
