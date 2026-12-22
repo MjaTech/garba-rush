@@ -898,13 +898,12 @@ async function captureReferral() {
   setTimeout(() => showFloatingText(t('toast_referred'), '#4ade80'), 1000);
 
   // Enregistre dans Supabase (une ligne par filleul)
-  if (isSupabaseReady() && telegramUserIdNum) {
+  if (isSupabaseReady() && tg && tg.initData) {
     try {
-      await supabaseClient.from('referrals').insert({
-        referrer_code: param,
-        referred_telegram_id: telegramUserIdNum,
-        referred_first_name: playerName
+      const { error } = await supabaseClient.functions.invoke('register-referral', {
+        body: { initData: tg.initData }
       });
+      if (error) console.warn('referral save:', error);
     } catch (e) { console.warn('referral save:', e); }
   }
 }
