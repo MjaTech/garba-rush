@@ -290,7 +290,7 @@ body {
   0% { opacity: 1; transform: translate(-50%, 0); }
   100% { opacity: 0; transform: translate(-50%, -70px); }
 }
-.hidden { display: none !important; }
+.hidden { display: none !important; } 
   /* ============================================================
    OPTIMISATION HAUTEUR — Tout visible sans scroller
    ============================================================ */
@@ -400,6 +400,105 @@ body {
   padding: 5px 10px !important; 
   font-size: 11px !important; 
 }
+      /* === FIX MOBILE : TOUT LE JEU SUR UN SEUL ÉCRAN SANS SCROLL === */
+    .app-container {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+    }
+
+    .screen {
+      padding: 8px 12px 0 !important;
+      overflow-y: auto !important;
+    }
+
+    #screen-game.active {
+      overflow: hidden !important;
+    }
+
+    .client-stage {
+      flex: 1 !important;
+      min-height: 0 !important;
+      justify-content: space-evenly !important;
+      margin-top: 0 !important;
+    }
+
+    .avatar-circle {
+      width: 56px !important;
+      height: 56px !important;
+      font-size: 30px !important;
+      border-width: 3px !important;
+    }
+
+    .name-pill {
+      font-size: 12px !important;
+      padding: 2px 12px !important;
+      margin-top: -6px !important;
+    }
+
+    .quote-text {
+      font-size: 11px !important;
+      margin: 2px 0 !important;
+    }
+
+    .order-bubble {
+      padding: 4px 10px !important;
+      gap: 6px !important;
+      margin-bottom: 4px !important;
+    }
+
+    .bubble-item {
+      width: 34px !important;
+      height: 34px !important;
+    }
+
+    .timer-track {
+      height: 7px !important;
+      margin-bottom: 4px !important;
+    }
+
+    .lives-row {
+      font-size: 14px !important;
+      margin-bottom: 4px !important;
+    }
+
+    .plate-oval {
+      min-height: 44px !important;
+      padding: 4px 12px !important;
+    }
+
+    .plate-mini {
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    .plate-sub-bar {
+      margin: 3px 0 4px !important;
+    }
+
+    .counter-dock {
+      margin-left: -12px !important;
+      margin-right: -12px !important;
+      margin-bottom: 0 !important;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+    }
+
+    .ing-card {
+      padding: 5px 4px !important;
+      gap: 2px !important;
+      border-radius: 12px !important;
+    }
+
+    .ing-circle {
+      width: 40px !important;
+      height: 40px !important;
+    }
+
+    .ing-card span {
+      font-size: 10px !important;
+    }
 </style>
 </head>
 <body>
