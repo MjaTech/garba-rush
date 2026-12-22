@@ -291,115 +291,132 @@ body {
   100% { opacity: 0; transform: translate(-50%, -70px); }
 }
 .hidden { display: none !important; } 
-  /* ============================================================
-   OPTIMISATION HAUTEUR — Tout visible sans scroller
-   ============================================================ */
+    /* === FIX PRO : RENDU PARFAIT TELEGRAM MOBILE (ZÉRO SCROLL) === */
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden !important;
+      position: fixed !important;
+      inset: 0 !important;
+      overscroll-behavior: none !important;
+      touch-action: manipulation !important;
+    }
 
-/* Padding général réduit */
-.screen { padding: 58px 12px 14px !important; }
+    .app-container {
+      width: 100% !important;
+      max-width: 440px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: 100% !important;
+      margin: 0 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
 
-/* Zone client compacte */
-.client-zone { margin-top: 4px !important; }
-.client-avatar { 
-  width: 68px !important; 
-  height: 68px !important; 
-  font-size: 38px !important; 
-}
-.client-name { 
-  padding: 3px 14px !important; 
-  font-size: 14px !important; 
-}
-.client-quote { 
-  margin: 6px 0 !important; 
-  font-size: 13px !important; 
-}
+    .top-bar {
+      height: 48px !important;
+      min-height: 48px !important;
+      padding: 6px 10px 6px 50px !important;
+      flex-shrink: 0 !important;
+    }
 
-/* Barre de commande (bulles) réduite */
-.order-bar { 
-  padding: 5px !important; 
-  gap: 6px !important; 
-  margin: 0 auto 8px !important; 
-}
-.bubble-item { 
-  width: 44px !important; 
-  height: 44px !important; 
-}
+    .sound-btn {
+      top: 6px !important;
+      left: 10px !important;
+      width: 34px !important;
+      height: 34px !important;
+      font-size: 14px !important;
+    }
 
-/* Timer plus fin */
-.timer-bar { 
-  height: 10px !important; 
-  margin: 0 auto 6px !important; 
-}
+    .screen {
+      flex: 1 !important;
+      min-height: 0 !important;
+      padding: 8px 12px !important;
+      overflow: hidden !important;
+      display: none !important;
+      flex-direction: column !important;
+    }
+    .screen.active { display: flex !important; }
 
-/* Supprime les cœurs en double sous le timer */
-#hud-lives-inline { display: none !important; }
+    /* 1. ACCUEIL : Tout rentre proprement sans être coupé en bas */
+    .home-panel {
+      margin: auto 0 !important;
+      padding: 12px !important;
+      border-radius: 18px !important;
+    }
+    .countdown-pill { font-size: 10.5px !important; padding: 4px 12px !important; margin-bottom: 4px !important; }
+    .early-pill { font-size: 9.5px !important; padding: 3px 10px !important; margin-bottom: 8px !important; }
+    .hero-showcase { width: 170px !important; gap: 6px !important; margin-bottom: 8px !important; }
+    .bowl-crop { width: 46px !important; height: 46px !important; }
+    .home-panel h1 { font-size: 25px !important; line-height: 1.1 !important; }
+    .home-panel .subtitle { font-size: 12px !important; margin-bottom: 2px !important; }
+    .home-panel .tagline { font-size: 11px !important; margin-bottom: 10px !important; }
+    .btn-primary { padding: 11px !important; font-size: 15px !important; margin-bottom: 6px !important; border-radius: 12px !important; }
+    .row-btns { gap: 6px !important; margin-bottom: 6px !important; }
+    .btn-secondary { padding: 8px 6px !important; font-size: 12px !important; border-radius: 10px !important; }
+    .garba-wallet-box { padding: 8px 10px !important; margin-top: 8px !important; font-size: 11px !important; gap: 3px !important; }
 
-/* Assiette compacte */
-.plate-zone { 
-  min-height: 52px !important; 
-  padding: 8px !important; 
-  margin: 0 auto 6px !important; 
-}
-.plate-mini { 
-  width: 34px !important; 
-  height: 34px !important; 
-}
+    /* 2. ÉCRAN DE JEU : Tête du client dégagée + comptoir collé tout en bas */
+    #screen-game { padding: 6px 12px 0 !important; }
 
-/* Bouton Vider réduit */
-.trash-btn { 
-  padding: 7px 18px !important; 
-  margin: 0 auto 4px !important; 
-  font-size: 13px !important; 
-}
+    .client-stage {
+      flex: 1 !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-evenly !important;
+      padding: 4px 0 !important;
+      margin: 0 !important;
+    }
 
-/* Label TON PLAT réduit */
-#screen-game > div[style*="font-weight:bold"] { 
-  font-size: 12px !important; 
-  margin-bottom: 4px !important; 
-}
+    .avatar-circle {
+      width: 56px !important;
+      height: 56px !important;
+      font-size: 30px !important;
+      border-width: 3px !important;
+      flex-shrink: 0 !important;
+    }
+    .vip-crown { top: -10px !important; right: -4px !important; font-size: 18px !important; }
+    .name-pill { font-size: 11.5px !important; padding: 2px 12px !important; margin-top: -8px !important; }
+    .quote-text { font-size: 11px !important; margin: 1px 0 !important; }
 
-/* Skyline masquée (gain de 80px) */
-.skyline { display: none !important; }
+    .order-bubble {
+      padding: 4px 10px !important;
+      gap: 6px !important;
+      margin: 2px 0 !important;
+      border-width: 2.5px !important;
+    }
+    .bubble-item { width: 34px !important; height: 34px !important; }
 
-/* Grille ingrédients compacte */
-.ingredients-grid { 
-  gap: 8px !important; 
-  padding: 10px !important; 
-  border-radius: 16px 16px 0 0 !important; 
-}
-.ing-card { 
-  padding: 7px 4px !important; 
-  border-radius: 12px !important; 
-}
-.ing-card .ing-circle { 
-  width: 50px !important; 
-  height: 50px !important; 
-  margin-bottom: 4px !important; 
-}
-.ing-card span { 
-  font-size: 11px !important; 
-}
+    .timer-track { height: 7px !important; margin: 2px 0 !important; }
+    .lives-row { font-size: 14px !important; margin: 2px 0 !important; }
 
-/* HUD compact */
-.hud { 
-  padding: 50px 6px 6px !important; 
-  font-size: 10px !important; 
-}
-.hud .h-val { font-size: 13px !important; }
-.hud .lives { font-size: 14px !important; }
-.hud .h-label { font-size: 8px !important; }
+    .plate-oval {
+      width: 88% !important;
+      min-height: 44px !important;
+      padding: 4px 12px !important;
+      border-width: 3px !important;
+    }
+    .plate-mini { width: 32px !important; height: 32px !important; }
+    .plate-sub-bar { margin: 2px 0 4px !important; }
 
-/* Top bar compacte */
-.top-bar { padding: 8px 12px !important; }
-.sound-btn { 
-  width: 38px !important; 
-  height: 38px !important; 
-  font-size: 17px !important; 
-}
-.lang-toggle button { 
-  padding: 5px 10px !important; 
-  font-size: 11px !important; 
-}
+    /* Comptoir noir ancré tout en bas sans bande jaune dessous */
+    .counter-dock {
+      margin: auto -12px 0 -12px !important;
+      padding: 10px 10px calc(12px + env(safe-area-inset-bottom)) !important;
+      gap: 7px !important;
+      flex-shrink: 0 !important;
+      border-radius: 16px 16px 0 0 !important;
+    }
+    .ing-card { padding: 6px 4px !important; gap: 3px !important; border-radius: 12px !important; }
+    .ing-circle { width: 42px !important; height: 42px !important; }
+    .ing-card span { font-size: 10px !important; }
+
+    /* Modales (Victoire, Game Over, Classement) */
+    .modal-box { margin: auto 0 !important; padding: 14px 12px !important; max-height: 100% !important; overflow-y: auto !important; }
+    #lb-list { max-height: 48vh !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
       /* === FIX MOBILE : TOUT LE JEU SUR UN SEUL ÉCRAN SANS SCROLL === */
     .app-container {
       height: 100dvh !important;
