@@ -185,11 +185,32 @@ function buildReferralLink() {
   const base = app ? `https://t.me/${bot}/${app}` : `https://t.me/${bot}`;
   return `${base}?startapp=${encodeURIComponent(getMyReferralCode())}`;
 }
+async function syncReferralRewards() {
+  if (!isSupabaseReady() || !telegramUserIdNum) return;
+  try {
+    const { data, error } = await supabaseClient.from('referrals').select('id').eq('referrer_code', 'u' + telegramUserIdNum);
+    if (error || !data) return;
+    localStorage.setItem('garba_friends_count', String(data.length));
+    const seen = parseInt(localStorage.getItem('garba_ref_seen') || '0', 10);
+    if (data.length > seen) {
+      garbaPoints += (data.length - seen) * 500;
+      localStorage.setItem('garba_ref_seen', String(data.length));
+      saveProgress();
+    }
+    refreshWalletUI();
+  } catch (e) { console.warn('syncRef', e); }
+}
+
 function captureReferral() {
   try {
     const param = tg?.initDataUnsafe?.start_param || '';
     if (!param || !/^[ul][a-zA-Z0-9]{1,19}$/.test(param)) return;
     if (param === getMyReferralCode()) return;
+    // Enregistrement vérifié côté serveur (les doublons sont ignorés)
+    if (isSupabaseReady() && tg?.initData) {
+      supabaseClient.functions.invoke('register-referral', { body: { initData: tg.initData } })
+        .catch(e => console.warn('referral', e));
+    }
     if (localStorage.getItem('garba_referred_by')) return;
     localStorage.setItem('garba_referred_by', param);
     localStorage.setItem('garba_referred_at', new Date().toISOString());
@@ -624,6 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(renderCountdown, 60000);
     checkEarlyPlayer();
     captureReferral();
+    syncReferralRewards();
     refreshWalletUI();
     showScreen('screen-home');
     console.log('✅ Prêt !');
