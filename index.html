@@ -903,16 +903,23 @@ let state = {
   currentOrder: [], currentPlate: [], currentClient: null,
   timeLeft: 13, maxTime: 13, timerInterval: null
 };
-function startGameSession() {
-  if (!tg || !tg.initData) return;
-  garbaSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
-  sessionStartTime = Date.now();
-  if (isSupabaseReady()) {
-    supabaseClient.functions.invoke('submit-score', {
-      body: { action: 'start', initData: tg.initData, sessionId: garbaSessionId }
-    }).catch(e => console.warn('start log', e));
+async function startGameSession() {
+  if (!isSupabaseReady()) return;
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+      body: {
+        action: 'start',
+        telegramId: telegramUserIdNum || 0
+      }
+    });
+    if (error) throw error;
+    garbaSessionId = data?.sessionId || null;
+  } catch (e) {
+    console.warn('start session:', e);
+    garbaSessionId = null;
   }
 }
+
 function startGame(isDaily = false) {
   clearInterval(state.timerInterval);
   state = {
@@ -1123,34 +1130,37 @@ function triggerGameOver() {
    11. SOUMISSION SÉCURISÉE À SUPABASE
    ============================================================ */
 async function submitScoreToSupabase() {
-  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) {
-    console.warn('Soumission annulée : prérequis manquants');
-    return;
-  }
+  if (!isSupabaseReady() || !garbaSessionId) return;
   try {
-    const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
-    const referrerId = localStorage.getItem('garba_referred_by') || null;
+    const refParam = localStorage.getItem('garba_referred_by') || '';
+    const referrerId = refParam.startsWith('u') ? parseInt(refParam.slice(1), 10) : null;
+
     const { data, error } = await supabaseClient.functions.invoke('submit-score', {
       body: {
-        action: 'submit',
-        initData: tg.initData,
+        telegramId: telegramUserIdNum || 0,
+        username: playerName,
         sessionId: garbaSessionId,
         score: Math.round(state.score),
-        pointsEarned: state.runGarbaEarned,
-        districtsConquered: state.districtIdx + 1,
-        clientsServed: state.totalClientsServed,
-        bestCombo: state.maxCombo,
-        quartierReached: dist.name,
-        earlyPlayer: isEarlyPlayer(),
-        referrerId,
-        sessionDurationMs: Date.now() - sessionStartTime
+        pointsEarned: Math.round(state.runGarbaEarned),
+        districtsConquered: state.districtIdx,
+        referrerId: referrerId
       }
     });
-    if (error) console.error('submit error', error);
-    else { console.log('Score soumis', data); garbaSessionId = null; }
-  } catch(e) { console.error('submit exception', e); }
-}
 
+    if (error) {
+      console.warn('submit score error:', error);
+    } else {
+      garbaSessionId = null; // Empêche toute double soumission
+      if (data?.referralBonus > 0) {
+        showFloatingText('🎁 +500 pts Parrainage !', '#4ade80');
+      } else if (data?.dailyRemaining === 0) {
+        showFloatingText('⚠️ Plafond 2 000 pts/jour atteint', '#ffbe0b');
+      }
+    }
+  } catch (e) {
+    console.warn('submit score:', e);
+  }
+}
 /* ============================================================
    12. LEADERBOARD
    ============================================================ */
