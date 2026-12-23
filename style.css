@@ -287,3 +287,54 @@ body {
 .ing-preview{max-width:210px!important;gap:8px!important;margin-bottom:10px!important}
 .ing-preview .ing-circle{width:62px!important;height:62px!important;margin:0 auto}
 .game-title{margin-top:0!important}
+/* ===== ACHIEVEMENTS ===== */
+.ach-row {
+  display: flex; align-items: center; gap: 12px;
+  background: #2b1a0e; border: 1px solid #3d2a1a; border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.ach-row.unlocked { border-color: var(--accent-green); background: rgba(74,222,128,0.08); }
+.ach-row.locked { opacity: 0.55; }
+.ach-icon { font-size: 28px; }
+.ach-info { flex: 1; }
+.ach-title { font-weight: bold; color: #fff; font-size: 14px; }
+.ach-desc { font-size: 11px; color: #d4bfa8; }
+.ach-reward { color: var(--accent-gold); font-weight: bold; font-size: 12px; }
+
+/* ===== BOUTIQUE ===== */
+.store-row {
+  display: flex; align-items: center; gap: 12px;
+  background: #2b1a0e; border: 1px solid #3d2a1a; border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.store-icon { font-size: 28px; }
+.store-info { flex: 1; }
+.store-title { font-weight: bold; color: #fff; font-size: 14px; }
+.store-desc { font-size: 11px; color: #d4bfa8; }
+.store-price { color: var(--accent-gold); font-weight: bold; font-size: 13px; }
+.store-buy {
+  background: var(--accent-green); color: #000; border: none;
+  padding: 6px 12px; border-radius: 10px; font-weight: bold; font-size: 12px; cursor: pointer;
+}
+.store-buy:disabled { background: #444; color: #999; cursor: not-allowed; }
+.store-buy.owned { background: var(--accent-gold); color: #000; }
+
+/* ===== TUTORIAL OVERLAY ===== */
+.tutorial-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,0.82);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.tutorial-card {
+  background: linear-gradient(180deg, #2b1a0e, #140d07);
+  border: 3px solid var(--accent-gold); border-radius: 20px;
+  padding: 26px 20px; max-width: 340px; text-align: center;
+  box-shadow: 0 0 40px rgba(255,190,11,0.35);
+}
+.tutorial-icon { font-size: 52px; margin-bottom: 8px; }
+.tutorial-card h2 { color: var(--accent-gold); margin: 0 0 10px; font-size: 20px; }
+.tutorial-card p { color: #d4bfa8; font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
+.tutorial-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.tutorial-dot { width: 8px; height: 8px; border-radius: 50%; background: #3d2a1a; }
+.tutorial-dot.active { background: var(--accent-gold); }
