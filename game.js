@@ -790,9 +790,9 @@ async function submitScoreToSupabase() {
         garbaPoints = Math.max(0, garbaPoints - gains);
         saveProgress();
         refreshWalletUI();
-        showFloatingText(status === 429
-          ? : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b', 3000);
-            : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b', 3000);
+           showFloatingText(status === 429
+          ? 'Partie non comptée : attendez 30 secondes entre deux parties'
+          : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b', 3000);
       } else {
         console.error('submit error', result.error);
       }
