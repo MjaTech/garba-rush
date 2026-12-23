@@ -757,9 +757,9 @@ async function submitScoreToSupabase() {
     var referrerId = localStorage.getItem('garba_referred_by') || null;
     var durationMs = Math.max(0, Date.now() - sessionStartTime);
     var clientHash = await computeClientHash(sessionToSend);
-    var result = await supabaseClient.functions.invoke('submit-score', {
+      var gains = state.runGarbaEarned;
+      var result = await supabaseClient.functions.invoke('submit-score', {
       body: {
-        var gains = state.runGarbaEarned;
         action: 'submit',
         initData: tg.initData,
         sessionId: sessionToSend,
