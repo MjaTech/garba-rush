@@ -12,10 +12,10 @@
 <body>
 
 <div class="top-bar">
-  <button class="sound-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Activer/désactiver le son">🔊</button>
+  <button class="sound-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Son">🔊</button>
   <div class="lang-toggle">
-    <button id="btn-fr" class="active" onclick="setLang('fr')" aria-label="Français">FR</button>
-    <button id="btn-en" onclick="setLang('en')" aria-label="English">EN</button>
+    <button id="btn-fr" class="active" onclick="setLang('fr')">FR</button>
+    <button id="btn-en" onclick="setLang('en')">EN</button>
   </div>
 </div>
 
@@ -28,6 +28,7 @@
 </div>
 <div class="rush-banner" id="rush-banner" data-i18n="rushBanner">🔥 HEURE DE POINTE — GARBA SHOW x2 🔥</div>
 
+<!-- ACCUEIL -->
 <div class="screen active" id="screen-home">
   <div class="home-frame">
     <div class="countdown-pill" id="countdown-box">🪙 Token GARBA bientôt</div>
@@ -42,20 +43,9 @@
       <button class="btn btn-secondary" onclick="inviteFriend()" data-i18n="invite">🎁 Inviter (+500 pts)</button>
     </div>
     <button class="btn btn-secondary" onclick="showLeaderboard()" data-i18n="leaderboard">🏆 Classement mondial</button>
-        <div class="btn-row">
-      <button class="btn btn-secondary" onclick="showAchievements()" data-i18n="achievements">🏆 Succès</button>
-      <button class="btn btn-secondary" onclick="showStore()" data-i18n="store">🛒 Boutique</button>
-    </div>                                                                                                      
+    <button class="btn btn-secondary" onclick="showAchievements()" data-i18n="achievementsTitle">🏆 Succès</button>
+    <button class="btn btn-secondary" onclick="showStore()" data-i18n="storeTitle">🛒 Boutique</button>
     <div class="wallet-card">
-          <button class="btn btn-secondary" onclick="showLeaderboard()" data-i18n="leaderboard">🏆 Classement mondial</button>
-    
-    <!-- 🆕 NOUVEAU BOUTON CANAL -->
-    <button class="btn btn-secondary" onclick="joinChannel()" style="background: #1a120a; border-color: #4ade80; color: #4ade80;">
-      📢 Rejoindre le canal
-    </button>
-
-<div class="wallet-card">
-  ...
       <div class="wallet-name">👤 <strong id="player-name-display">Abidjan</strong> <span class="early-tag hidden" id="early-wallet-label">🏅 Early Player</span></div>
       <div class="row"><span class="label" data-i18n="bestScore">Record FCFA :</span><span class="val gold" id="home-best-score">0 FCFA</span></div>
       <div class="row"><span class="label" data-i18n="pointsLabel">🪙 Solde Points :</span><span class="val green" id="home-garba-points">0 pts</span></div>
@@ -65,6 +55,7 @@
   </div>
 </div>
 
+<!-- JEU -->
 <div class="screen" id="screen-game">
   <div class="client-zone" id="client-zone">
     <div class="client-avatar-wrap">
@@ -85,6 +76,7 @@
   <div class="ingredients-grid" id="ingredients-grid"></div>
 </div>
 
+<!-- VICTOIRE -->
 <div class="screen" id="screen-victory">
   <div class="big-title green" data-i18n="conqueredTitle">🎉 QUARTIER CONQUIS !</div>
   <p class="stat-line" id="vic-sub"></p>
@@ -99,6 +91,7 @@
   <button class="btn btn-secondary" onclick="shareScoreCard()" data-i18n="shareScore">📸 Partager mon score</button>
 </div>
 
+<!-- GAME OVER -->
 <div class="screen" id="screen-gameover">
   <div class="big-title red" data-i18n="gameOverTitle">💀 C'EST GÂTÉ !</div>
   <p class="stat-line" data-i18n="gameOverSub">Les clients ont fui le Garbadrome...</p>
@@ -111,38 +104,41 @@
   <button class="btn btn-secondary" onclick="showScreen('screen-home')" data-i18n="backHome">🏠 Accueil</button>
 </div>
 
+<!-- LEADERBOARD -->
 <div class="screen" id="screen-leaderboard">
   <div class="big-title green" data-i18n="lbTitle">🏆 CLASSEMENT MONDIAL</div>
   <p class="stat-line" data-i18n="lbSub">Top Garba-Men (points)</p>
   <div id="lb-list" style="margin-top:16px;"></div>
   <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')" data-i18n="back">← Retour</button>
 </div>
-<!-- ÉCRAN ACHIEVEMENTS -->
+
+<!-- ACHIEVEMENTS -->
 <div class="screen" id="screen-achievements">
-  <div class="big-title green">🏆 SUCCÈS</div>
-  <p class="stat-line">Débloque des succès et gagne des points GARBA</p>
+  <div class="big-title green" data-i18n="achievementsTitle">🏆 SUCCÈS</div>
+  <p class="stat-line" data-i18n="achievementsSub">Débloque des succès et gagne des points GARBA</p>
   <div id="achievements-list" style="margin-top:16px;"></div>
-  <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')">← Retour</button>
+  <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')" data-i18n="back">← Retour</button>
 </div>
 
-<!-- ÉCRAN BOUTIQUE -->
+<!-- BOUTIQUE -->
 <div class="screen" id="screen-store">
-  <div class="big-title green">🛒 BOUTIQUE</div>
-  <p class="stat-line">Solde : <strong id="store-points">0 pts</strong></p>
+  <div class="big-title green" data-i18n="storeTitle">🛒 BOUTIQUE</div>
+  <p class="stat-line"><span data-i18n="storeBalance">Solde :</span> <strong id="store-points">0 pts</strong></p>
   <div id="store-list" style="margin-top:16px;"></div>
-  <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')">← Retour</button>
+  <button class="btn btn-secondary" style="margin-top:20px;" onclick="showScreen('screen-home')" data-i18n="back">← Retour</button>
 </div>
 
-<!-- OVERLAY TUTORIAL -->
+<!-- TUTORIAL -->
 <div id="tutorial-overlay" class="tutorial-overlay hidden">
   <div class="tutorial-card">
     <div class="tutorial-icon" id="tutorial-icon">🍛</div>
     <h2 id="tutorial-title">Bienvenue !</h2>
-    <p id="tutorial-text">...</p>
+    <p id="tutorial-text">Texte du tutoriel</p>
     <div class="tutorial-dots" id="tutorial-dots"></div>
     <button class="btn btn-play" id="tutorial-next">Suivant →</button>
   </div>
 </div>
+
 <script src="game.js" defer></script>
 </body>
 </html>
