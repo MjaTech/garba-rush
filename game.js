@@ -8,6 +8,7 @@ window.GARBA_CONFIG = {
   EARLY_PLAYER_DEADLINE: "2027-02-22T00:00:00Z",
   BOT_USERNAME: "GarbaRushGame_bot",
   APP_NAME: "GarbaRush"
+  TELEGRAM_CHANNEL: "https://t.me/GarbaCoinChat", // À remplacer par ton vrai canal
 };
 
 const SUPABASE_URL = "https://sjdthcbbtmicjurrwbwi.supabase.co";
