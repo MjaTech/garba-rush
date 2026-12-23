@@ -254,14 +254,22 @@ function clientRateLimit(ms) {
 }
 
 /* ===== UTILITAIRES ===== */
-function showFloatingText(text, color) {
+function showFloatingText(text, color, duration) {
   color = color || '#ffbe0b';
   var el = document.createElement('div');
   el.className = 'float-msg';
   el.style.color = color;
   el.textContent = escapeHTML(text);
+  if (duration) {
+    el.style.animation = 'none';
+    el.style.width = '85%';
+    el.style.textAlign = 'center';
+    el.style.background = 'rgba(0,0,0,0.85)';
+    el.style.padding = '12px';
+    el.style.borderRadius = '12px';
+  }
   document.body.appendChild(el);
-  setTimeout(function() { if (el.parentNode) el.remove(); }, 800);
+  setTimeout(function() { if (el.parentNode) el.remove(); }, duration || 800);
 }
 
 function getFriendsCountLocal() {
@@ -783,8 +791,8 @@ async function submitScoreToSupabase() {
         saveProgress();
         refreshWalletUI();
         showFloatingText(status === 429
-          ? 'Partie non comptée : attendez 30 secondes entre deux parties'
-          : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b');
+          ? : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b', 3000);
+            : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b', 3000);
       } else {
         console.error('submit error', result.error);
       }
