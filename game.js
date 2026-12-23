@@ -854,7 +854,6 @@ function shareScoreCard() {
     showFloatingText('Image téléchargée ! 📸');
   }, 'image/png');
 }
-
 /* ===== REJOINDRE LE CANAL (depuis la boutique) ===== */
 function joinChannelFromStore() {
   const channelUrl = 'https://t.me/GarbaCoinChat';
