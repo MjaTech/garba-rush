@@ -759,6 +759,7 @@ async function submitScoreToSupabase() {
     var clientHash = await computeClientHash(sessionToSend);
     var result = await supabaseClient.functions.invoke('submit-score', {
       body: {
+        var gains = state.runGarbaEarned;
         action: 'submit',
         initData: tg.initData,
         sessionId: sessionToSend,
@@ -777,10 +778,13 @@ async function submitScoreToSupabase() {
     });
     if (result.error) {
       var status = (result.error && result.error.context && result.error.context.status) || (result.error && result.error.status) || null;
-      if (status === 409) {
-        console.warn('Session déjà soumise (409) — ignoré.');
-      } else if (status === 429) {
-        console.warn('Rate limit (429) — ignoré.');
+           if (status === 409 || status === 429) {
+        garbaPoints = Math.max(0, garbaPoints - gains);
+        saveProgress();
+        refreshWalletUI();
+        showFloatingText(status === 429
+          ? 'Partie non comptée : attendez 30 secondes entre deux parties'
+          : 'Partie non comptée : une autre partie a été jouée en même temps', '#ff6b6b');
       } else {
         console.error('submit error', result.error);
       }
