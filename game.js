@@ -1,19 +1,17 @@
 /* ============================================================
    GARBA RUSH — Logique du jeu v2 (robuste, anti-409, session signée)
    ============================================================ */
-
 window.GARBA_CONFIG = {
   TOKEN_NAME: "GARBA",
   TOKEN_LAUNCH_DATE: "2027-02-22T00:00:00Z",
   EARLY_PLAYER_DEADLINE: "2027-02-22T00:00:00Z",
   BOT_USERNAME: "GarbaRushGame_bot",
-  APP_NAME: "GarbaRush"
-  TELEGRAM_CHANNEL: "https://t.me/GarbaCoinChat", // À remplacer par ton vrai canal
+  APP_NAME: "GarbaRush",
+  TELEGRAM_CHANNEL: "https://t.me/GarbaCoinChat"
 };
 
 const SUPABASE_URL = "https://sjdthcbbtmicjurrwbwi.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqZHRoY2JidG1pY2p1cnJ3YndpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjU1NzIsImV4cCI6MjExMzQ0MTU3Mn0.XJo4Z_InJccf08owqMWH-7T0QSmqRD9kcoVF-pM5eqs";
-
 const supabaseClient = (typeof supabase !== 'undefined')
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
@@ -46,17 +44,14 @@ let rafId = null;
 let lastHudScore = -1;
 let telegramUserIdNum = tg?.initDataUnsafe?.user?.id || 0;
 let playerName = tg?.initDataUnsafe?.user?.first_name || 'Abidjan';
-
 let isStartingSession = false;
 let isSubmittingScore = false;
 
 /* ===== TRADUCTIONS ===== */
 const i18n = {
   fr: {
-    subtitle: "Le Garbadrome d'Abidjan",
-    tagline: "Compose le garba de chaque client avant la fin du temps !",
-    disclaimer: "Points et FCFA fictifs, sans valeur en argent.",
-    play: "▶ Jouer", daily: "🔥 Défi du jour",
+    subtitle: "Le Garbadrome d'Abidjan", tagline: "Compose le garba de chaque client avant la fin du temps !",
+    disclaimer: "Points et FCFA fictifs, sans valeur en argent.", play: "▶ Jouer", daily: "🔥 Défi du jour",
     invite: "🎁 Inviter (+500 pts)", leaderboard: "🏆 Classement mondial",
     bestScore: "Record FCFA :", pointsLabel: "🪙 Solde Points :", friendsLabel: "👥 Amis invités :",
     rushBanner: "🔥 HEURE DE POINTE — GARBA SHOW x2 🔥",
@@ -74,13 +69,14 @@ const i18n = {
     toast_copied: "📋 Lien copié !",
     countdown_live: "🪙 Token {t} LIVE !", countdown_days: "🪙 Token {t} dans {n} jour{s}",
     countdown_hours: "🪙 Token {t} dans {n} h", countdown_min: "🪙 Token {t} dans {n} min",
-    countdown_soon: "🪙 Token {t} bientôt"
+    countdown_soon: "🪙 Token {t} bientôt",
+    achievementsTitle: "🏆 SUCCÈS", achievementsSub: "Débloque des succès et gagne des points GARBA",
+    storeTitle: "🛒 BOUTIQUE", storeBalance: "Solde :",
+    tutorialNext: "Suivant →", tutorialStart: "C'est parti ! 🚀"
   },
   en: {
-    subtitle: "Abidjan's Street Garbadrome",
-    tagline: "Build each customer's garba before time runs out!",
-    disclaimer: "Points and FCFA are fictional, with no cash value.",
-    play: "▶ Play", daily: "🔥 Daily Challenge",
+    subtitle: "Abidjan's Street Garbadrome", tagline: "Build each customer's garba before time runs out!",
+    disclaimer: "Points and FCFA are fictional, with no cash value.", play: "▶ Play", daily: "🔥 Daily Challenge",
     invite: "🎁 Invite (+500 pts)", leaderboard: "🏆 World Leaderboard",
     bestScore: "High Score:", pointsLabel: "🪙 Points balance:", friendsLabel: "👥 Invited friends:",
     rushBanner: "🔥 RUSH HOUR — GARBA SHOW x2 🔥",
@@ -98,7 +94,10 @@ const i18n = {
     toast_copied: "📋 Link copied!",
     countdown_live: "🪙 {t} token LIVE!", countdown_days: "🪙 {t} token in {n} day{s}",
     countdown_hours: "🪙 {t} token in {n} h", countdown_min: "🪙 {t} token in {n} min",
-    countdown_soon: "🪙 {t} token soon"
+    countdown_soon: "🪙 {t} token soon",
+    achievementsTitle: "🏆 ACHIEVEMENTS", achievementsSub: "Unlock achievements and earn GARBA points",
+    storeTitle: "🛒 STORE", storeBalance: "Balance:",
+    tutorialNext: "Next →", tutorialStart: "Let's go! 🚀"
   }
 };
 
@@ -206,9 +205,11 @@ function showFloatingText(text, color = '#ffbe0b') {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 800);
 }
+
 function getFriendsCountLocal() {
   try { return parseInt(localStorage.getItem('garba_friends_count') || '0', 10); } catch (e) { return 0; }
 }
+
 function getMyReferralCode() {
   if (telegramUserIdNum && telegramUserIdNum !== 0) return 'u' + telegramUserIdNum;
   let c = localStorage.getItem('garba_ref_code');
@@ -218,6 +219,7 @@ function getMyReferralCode() {
   }
   return c;
 }
+
 function buildReferralLink() {
   const bot = window.GARBA_CONFIG.BOT_USERNAME;
   const app = window.GARBA_CONFIG.APP_NAME;
@@ -232,7 +234,6 @@ async function syncReferralRewards() {
       body: { action: 'referral-sync', initData: tg.initData }
     });
     if (error || !data?.success) { console.warn('syncRef', error || data); return; }
-
     localStorage.setItem('garba_friends_count', String(data.count));
     if (data.bonusPoints > 0) {
       garbaPoints += data.bonusPoints;
@@ -247,7 +248,6 @@ function captureReferral() {
     const param = tg?.initDataUnsafe?.start_param || '';
     if (!param || !/^[ul][a-zA-Z0-9]{1,19}$/.test(param)) return;
     if (param === getMyReferralCode()) return;
-
     if (isSupabaseReady() && tg?.initData) {
       supabaseClient.functions.invoke('submit-score', {
         body: {
@@ -258,7 +258,6 @@ function captureReferral() {
         }
       }).catch(e => console.warn('referral', e));
     }
-
     if (localStorage.getItem('garba_referred_by')) return;
     localStorage.setItem('garba_referred_by', param);
     localStorage.setItem('garba_referred_at', new Date().toISOString());
@@ -272,6 +271,7 @@ function captureReferral() {
 function isEarlyPlayer() {
   try { return localStorage.getItem('garba_early_player') === '1'; } catch (e) { return false; }
 }
+
 function checkEarlyPlayer() {
   try {
     const deadline = new Date(window.GARBA_CONFIG.EARLY_PLAYER_DEADLINE).getTime();
@@ -354,16 +354,13 @@ let state = {
   timeLeft: 13, maxTime: 13, orderStart: 0
 };
 
-/* ✅ Crée la session avec action:'start' et récupère le jeton signé */
 async function startGameSession(isDaily = false) {
   if (!tg || !tg.initData) return null;
   if (isStartingSession) return sessionStartPromise;
   isStartingSession = true;
-
   garbaSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
   garbaSessionToken = null;
   sessionStartTime = Date.now();
-
   sessionStartPromise = (async () => {
     if (!isSupabaseReady()) return null;
     try {
@@ -388,17 +385,14 @@ async function startGameSession(isDaily = false) {
     }
     return garbaSessionToken;
   })();
-
   return sessionStartPromise;
 }
 
 async function startGame(isDaily = false) {
   if (isStartingGame) return;
   isStartingGame = true;
-
   cancelAnimationFrame(rafId);
   isSubmittingScore = false;
-
   state = {
     score: 0, runGarbaEarned: 0, combo: 1, maxCombo: 1, lives: 3,
     districtIdx: 0, clientsInDistrict: 0, totalClientsServed: 0,
@@ -410,11 +404,9 @@ async function startGame(isDaily = false) {
   renderIngredientsGrid();
   showScreen('screen-game');
   updateHUD();
-
   try {
     await startGameSession(isDaily);
   } catch (_) {}
-
   isStartingGame = false;
   spawnNextClient();
 }
@@ -427,7 +419,6 @@ function updateHUD() {
   set('hud-lives', '❤️'.repeat(state.lives) + '🖤'.repeat(Math.max(0, 3 - state.lives)));
   const rush = document.getElementById('rush-banner');
   if (rush) rush.classList.toggle('active', state.combo >= 4);
-
   const scoreEl = document.getElementById('hud-score');
   if (scoreEl && state.score !== lastHudScore) {
     scoreEl.textContent = `${state.score.toLocaleString('fr-FR')} F`;
@@ -438,7 +429,6 @@ function updateHUD() {
     }
     lastHudScore = state.score;
   }
-
   const comboEl = document.getElementById('hud-combo');
   if (comboEl) {
     const newText = `x${state.combo}`;
@@ -466,17 +456,14 @@ function spawnNextClient() {
   state.currentClient = CLIENTS[Math.floor(Math.random() * CLIENTS.length)];
   state.currentOrder = generateOrder();
   state.currentPlate = state.autoAttieke ? ['attieke'] : [];
-
   document.getElementById('client-avatar').textContent = state.currentClient.avatar;
   document.getElementById('client-name').textContent = state.currentClient.name;
   document.getElementById('client-vip').classList.toggle('hidden', !state.currentClient.vip);
   document.getElementById('client-quote').textContent = state.currentClient.quote;
-
   const zone = document.getElementById('client-zone');
   zone.classList.remove('enter');
   void zone.offsetWidth;
   zone.classList.add('enter');
-
   state.maxTime = dist.baseTime + state.bonusPatience - (state.currentClient.vip ? 1 : 0);
   renderOrderAndPlate(false);
   startClientTimer();
@@ -488,7 +475,6 @@ function startClientTimer() {
   fill.classList.remove('urgent');
   state.orderStart = Date.now();
   state.timeLeft = state.maxTime;
-
   function loop() {
     const elapsed = (Date.now() - state.orderStart) / 1000;
     state.timeLeft = state.maxTime - elapsed;
@@ -518,7 +504,6 @@ function renderOrderAndPlate(animateLast = false) {
   const orderEl = document.getElementById('order-items');
   orderEl.innerHTML = '';
   const plateCopy = [...state.currentPlate];
-
   state.currentOrder.forEach(ingId => {
     const ing = INGREDIENTS.find(i => i.id === ingId);
     const idx = plateCopy.indexOf(ingId);
@@ -529,7 +514,6 @@ function renderOrderAndPlate(animateLast = false) {
     chip.innerHTML = `<img src="${ing.img}" alt="${escapeHTML(ing.nameFr)}">`;
     orderEl.appendChild(chip);
   });
-
   const plateEl = document.getElementById('plate-contents');
   const ph = document.getElementById('plate-contents-placeholder');
   plateEl.innerHTML = '';
@@ -538,7 +522,6 @@ function renderOrderAndPlate(animateLast = false) {
     return;
   }
   ph.style.display = 'none';
-
   state.currentPlate.forEach((ingId, i) => {
     const ing = INGREDIENTS.find(x => x.id === ingId);
     const item = document.createElement('div');
@@ -551,7 +534,6 @@ function renderOrderAndPlate(animateLast = false) {
 function addIngredient(ingId) {
   const needed = state.currentOrder.filter(x => x === ingId).length;
   const have = state.currentPlate.filter(x => x === ingId).length;
-
   if (needed === 0 || have >= needed) {
     GarbaAudio.error();
     haptic('error');
@@ -561,12 +543,10 @@ function addIngredient(ingId) {
     updateHUD();
     return;
   }
-
   if (ingId === 'poisson') GarbaAudio.sizzle(); else GarbaAudio.pop();
   haptic('light');
   state.currentPlate.push(ingId);
   renderOrderAndPlate(true);
-
   if (state.currentPlate.length === state.currentOrder.length) completeOrder();
 }
 
@@ -580,7 +560,6 @@ function clearPlate() {
 function completeOrder() {
   cancelAnimationFrame(rafId);
   GarbaAudio.cash();
-
   const timeSpent = state.maxTime - state.timeLeft;
   if (timeSpent < 1.2) {
     state.orderStart -= 1500;
@@ -588,27 +567,22 @@ function completeOrder() {
     startClientTimer();
     return;
   }
-
   const rushMult = state.combo >= 4 ? 2 : 1;
   const vipMult = state.currentClient.vip ? 1.5 : 1;
   const earnedFCFA = Math.round((500 + state.combo * 100) * vipMult * rushMult * state.bonusTipMult);
   const earnedTokens = Math.round(earnedFCFA * FCFA_TO_GARBA_RATE);
-
   state.score += earnedFCFA;
   state.runGarbaEarned += earnedTokens;
   garbaPoints += earnedTokens;
   state.combo += 1;
   if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-
   state.clientsInDistrict += 1;
   state.totalClientsServed += 1;
   saveProgress();
-
   showFloatingText(`+${earnedFCFA} F (+${earnedTokens} pts)`, '#4ade80');
   updateHUD();
   haptic('medium');
   if (state.combo >= 4) haptic('heavy');
-
   const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
   if (state.clientsInDistrict >= dist.target) setTimeout(triggerDistrictVictory, 450);
   else setTimeout(spawnNextClient, 350);
@@ -678,7 +652,7 @@ function triggerGameOver() {
   submitScoreToSupabase();
 }
 
-/* ===== SUPABASE SUBMIT (anti-409, jeton signé, hash client) ===== */
+/* ===== SUPABASE SUBMIT ===== */
 async function computeClientHash(sessionId) {
   try {
     const raw = [
@@ -698,26 +672,20 @@ async function computeClientHash(sessionId) {
 async function submitScoreToSupabase() {
   if (isSubmittingScore) return;
   if (!isSupabaseReady() || !tg || !tg.initData) return;
-
   isSubmittingScore = true;
   const sessionToSend = garbaSessionId;
-
   try {
-    // Si le "start" est encore en cours, on l'attend avant de soumettre
     if (sessionStartPromise) {
       try { await sessionStartPromise; } catch (_) {}
     }
-
     if (!sessionToSend) {
       console.warn('Soumission ignorée : aucune session.');
       return;
     }
-
     const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
     const referrerId = localStorage.getItem('garba_referred_by') || null;
     const durationMs = Math.max(0, Date.now() - sessionStartTime);
     const clientHash = await computeClientHash(sessionToSend);
-
     const { data, error } = await supabaseClient.functions.invoke('submit-score', {
       body: {
         action: 'submit',
@@ -736,7 +704,6 @@ async function submitScoreToSupabase() {
         clientHash
       }
     });
-
     if (error) {
       const status = error?.context?.status ?? error?.status ?? null;
       if (status === 409) {
@@ -748,20 +715,18 @@ async function submitScoreToSupabase() {
       }
     } else {
       console.log('Score soumis ✅', data);
-
-if (data?.newAchievements?.length) {
-  data.newAchievements.forEach((a, i) => {
-    setTimeout(() => {
-      showFloatingText(`${a.icon} ${a.title} +${a.rewardPoints} pts`, '#FFD700');
-    }, 900 + i * 900);
-  });
-}
-
-if (data?.bonusPoints) {
-  garbaPoints += data.bonusPoints;
-  localStorage.setItem('garba_airdrop_points', String(garbaPoints));
-  refreshWalletUI();
-}
+      if (data?.newAchievements?.length) {
+        data.newAchievements.forEach((a, i) => {
+          setTimeout(() => {
+            showFloatingText(`${a.icon} ${a.title} +${a.rewardPoints} pts`, '#FFD700');
+          }, 900 + i * 900);
+        });
+      }
+      if (data?.bonusPoints) {
+        garbaPoints += data.bonusPoints;
+        localStorage.setItem('garba_airdrop_points', String(garbaPoints));
+        refreshWalletUI();
+      }
     }
   } catch (e) {
     const msg = String(e?.message || e);
@@ -781,25 +746,21 @@ async function showLeaderboard() {
   const list = document.getElementById('lb-list');
   list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
   showScreen('screen-leaderboard');
-
   if (!isSupabaseReady()) {
     list.innerHTML = `<div class="lb-row me"><span>🏅 ${escapeHTML(playerName)} (toi)</span><span class="score">${garbaPoints.toLocaleString('fr-FR')} pts</span></div>
       <p style="font-size:11px; color:#d4bfa8; margin-top:12px; text-align:center;">Classement mondial bientôt disponible.</p>`;
     return;
   }
-
   try {
     const { data, error } = await supabaseClient
       .from('leaderboard')
       .select('*')
       .order('total_score', { ascending: false })
       .limit(50);
-
     if (error || !data || !data.length) {
       list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Aucun score encore. Sois le premier !</div>';
       return;
     }
-
     const best = {};
     data.forEach(r => {
       if (!best[r.telegram_id] || r.total_score > best[r.telegram_id].total_score) {
@@ -809,7 +770,6 @@ async function showLeaderboard() {
     const top = Object.values(best)
       .sort((a, b) => b.total_score - a.total_score)
       .slice(0, 20);
-
     list.innerHTML = '';
     top.forEach((r, idx) => {
       const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
@@ -842,7 +802,6 @@ function shareScoreCard() {
   canvas.width = 720;
   canvas.height = 900;
   const ctx = canvas.getContext('2d');
-
   const bg = ctx.createLinearGradient(0, 0, 0, 900);
   bg.addColorStop(0, '#ff7e00');
   bg.addColorStop(0.55, '#2b1a0e');
@@ -852,12 +811,10 @@ function shareScoreCard() {
   ctx.strokeStyle = '#ffbe0b';
   ctx.lineWidth = 12;
   ctx.strokeRect(24, 24, 672, 852);
-
   let grade = "APPRENTI GARBA-MAN 🥄";
   if (state.score >= 15000) grade = "PDG NATIONAL DU GARBA 👑";
   else if (state.score >= 7500) grade = "MAÎTRE DU GARBADROME 🔥";
   else if (state.score >= 2500) grade = "CHEF DE YOPOUGON 💪";
-
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 50px sans-serif';
@@ -884,7 +841,6 @@ function shareScoreCard() {
   ctx.fillStyle = '#cbb6a2';
   ctx.font = '22px sans-serif';
   ctx.fillText('GarbaCoin ($GARBA) • Abidjan', 360, 795);
-
   canvas.toBlob(async (blob) => {
     const file = new File([blob], 'score-garba-rush.png', { type: 'image/png' });
     const text = `🔥 J'ai encaissé ${state.score} FCFA (+${state.runGarbaEarned} pts) sur GARBA RUSH à ${dist} ! 🇨🇮🍽️`;
@@ -898,38 +854,44 @@ function shareScoreCard() {
     showFloatingText('Image téléchargée ! 📸');
   }, 'image/png');
 }
-function joinChannel() {
-  const channel = 'https://t.me/GarbaRushChannel'; // ⚠️ Remplace par ton vrai canal
+
+/* ===== REJOINDRE LE CANAL (depuis la boutique) ===== */
+function joinChannelFromStore() {
+  const channelUrl = 'https://t.me/GarbaCoinChat';
   if (tg?.openTelegramLink) {
-    tg.openTelegramLink(channel);
+    tg.openTelegramLink(channelUrl);
   } else {
-    window.open(channel, '_blank');
+    window.open(channelUrl, '_blank');
   }
-  haptic('light');
+  localStorage.setItem('garba_channel_joined', '1');
+  garbaPoints += 200;
+  localStorage.setItem('garba_airdrop_points', String(garbaPoints));
+  saveProgress();
+  refreshWalletUI();
+  haptic('success');
+  showFloatingText('🎉 +200 pts ! Canal rejoint', '#4ade80');
+  setTimeout(() => showStore(), 1000);
 }
+
 /* ===== ACHIEVEMENTS ===== */
 async function showAchievements() {
   showScreen('screen-achievements');
   const list = document.getElementById('achievements-list');
   list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
-
   if (!isSupabaseReady() || !tg?.initData) {
     list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Indisponible.</div>';
     return;
   }
-
   try {
     const [{ data: catalog }, { data: unlocked }] = await Promise.all([
       supabaseClient.from('achievements_catalog').select('*'),
       supabaseClient.from('player_achievements').select('code').eq('telegram_id', telegramUserIdNum)
     ]);
     const unlockedSet = new Set((unlocked || []).map(u => u.code));
-
     if (!catalog?.length) {
       list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Aucun succès configuré.</div>';
       return;
     }
-
     list.innerHTML = catalog.map(a => {
       const isUnlocked = unlockedSet.has(a.code);
       const title = currentLang === 'fr' ? a.title_fr : a.title_en;
@@ -968,12 +930,10 @@ async function showStore() {
   const list = document.getElementById('store-list');
   const pointsEl = document.getElementById('store-points');
   list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
-
   if (!isSupabaseReady() || !tg?.initData) {
     list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Indisponible.</div>';
     return;
   }
-
   try {
     const data = await callShop('list');
     currentShopItems = data.items || [];
@@ -981,12 +941,31 @@ async function showStore() {
     const totalPoints = data.totalPoints || 0;
     pointsEl.textContent = `${totalPoints.toLocaleString('fr-FR')} pts`;
 
+    // 🆕 Section "Actions gratuites" (quêtes sociales)
+    const channelJoined = localStorage.getItem('garba_channel_joined') === '1';
+    const socialActions = `
+      <div style="margin-top:20px; margin-bottom:12px;">
+        <h3 style="color:var(--accent-gold); font-size:16px; margin:0 0 12px 0;">🎁 Actions gratuites</h3>
+        <div class="store-row">
+          <div class="store-icon">📢</div>
+          <div class="store-info">
+            <div class="store-title">Rejoindre le canal Telegram</div>
+            <div class="store-desc">Reste informé des nouveautés et événements</div>
+          </div>
+          ${channelJoined
+            ? `<button class="store-buy owned" disabled>✅ Rejoint</button>`
+            : `<button class="store-buy" onclick="joinChannelFromStore()">+200 pts</button>`
+          }
+        </div>
+      </div>
+    `;
+
     if (!currentShopItems.length) {
-      list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Boutique vide.</div>';
+      list.innerHTML = socialActions + '<div style="text-align:center; padding:20px; color:#d4bfa8;">Boutique vide pour l\'instant.</div>';
       return;
     }
 
-    list.innerHTML = currentShopItems.map(item => {
+    const shopHTML = currentShopItems.map(item => {
       const owned = currentInventoryCodes.has(item.code);
       const canBuy = !owned && totalPoints >= item.price_points;
       const title = currentLang === 'fr' ? item.title_fr : item.title_en;
@@ -1005,6 +984,8 @@ async function showStore() {
         </div>
       `;
     }).join('');
+
+    list.innerHTML = shopHTML + socialActions;
   } catch (e) {
     console.error(e);
     list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
@@ -1034,7 +1015,6 @@ const TUTORIAL_STEPS = [
   { icon: '⚡', titleFr: 'Combo & Rush', titleEn: 'Combo & Rush', textFr: 'Enchaîne les clients servis sans erreur pour monter ton combo. À partir de x4, tu passes en Heure de Pointe (x2 FCFA).', textEn: 'Serve customers without mistakes to build your combo. From x4, you enter Rush Hour (x2 FCFA).' },
   { icon: '🪙', titleFr: 'Gagne des $GARBA', titleEn: 'Earn $GARBA', textFr: 'Chaque FCFA gagné te rapporte 0,1 point $GARBA. Utilise-les dans la Boutique pour des bonus et cosmétiques !', textEn: 'Every FCFA earned gives you 0.1 $GARBA point. Spend them in the Store for boosts and cosmetics!' }
 ];
-
 let tutorialStep = 0;
 
 function maybeShowTutorial() {
@@ -1058,7 +1038,7 @@ function renderTutorialStep() {
   ).join('');
   document.getElementById('tutorial-next').textContent =
     tutorialStep === TUTORIAL_STEPS.length - 1
-      ? (currentLang === 'fr' ? 'C\'est parti ! 🚀' : 'Let\'s go! 🚀')
+      ? (currentLang === 'fr' ? "C'est parti ! 🚀" : "Let's go! 🚀")
       : (currentLang === 'fr' ? 'Suivant →' : 'Next →');
 }
 
@@ -1074,7 +1054,6 @@ function nextTutorialStep() {
 async function finishTutorial() {
   document.getElementById('tutorial-overlay').classList.add('hidden');
   localStorage.setItem('garba_tutorial_done', '1');
-
   if (!isSupabaseReady() || !tg?.initData) return;
   try {
     const { data, error } = await supabaseClient.functions.invoke('submit-score', {
@@ -1091,12 +1070,13 @@ async function finishTutorial() {
   }
 }
 
+/* ===== INITIALISATION ===== */
 document.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('tutorial-next');
   if (btn) btn.addEventListener('click', nextTutorialStep);
   setTimeout(maybeShowTutorial, 600);
 });
-/* ===== INITIALISATION ===== */
+
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Garba Rush init...');
   if (!tg) {
