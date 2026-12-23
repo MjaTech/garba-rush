@@ -898,6 +898,15 @@ function shareScoreCard() {
     showFloatingText('Image téléchargée ! 📸');
   }, 'image/png');
 }
+function joinChannel() {
+  const channel = 'https://t.me/GarbaRushChannel'; // ⚠️ Remplace par ton vrai canal
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(channel);
+  } else {
+    window.open(channel, '_blank');
+  }
+  haptic('light');
+}
 /* ===== ACHIEVEMENTS ===== */
 async function showAchievements() {
   showScreen('screen-achievements');
