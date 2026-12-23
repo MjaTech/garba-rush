@@ -1,5 +1,5 @@
 /* ============================================================
-   GARBA RUSH — Logique du jeu v2 (robuste, anti-409, session signée)
+   GARBA RUSH — Logique du jeu v2 (CORRIGÉ)
    ============================================================ */
 window.GARBA_CONFIG = {
   TOKEN_NAME: "GARBA",
@@ -941,7 +941,6 @@ async function showStore() {
     const totalPoints = data.totalPoints || 0;
     pointsEl.textContent = `${totalPoints.toLocaleString('fr-FR')} pts`;
 
-    // 🆕 Section "Actions gratuites" (quêtes sociales)
     const channelJoined = localStorage.getItem('garba_channel_joined') === '1';
     const socialActions = `
       <div style="margin-top:20px; margin-bottom:12px;">
