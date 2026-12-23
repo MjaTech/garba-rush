@@ -225,19 +225,16 @@ function buildReferralLink() {
 }
 
 async function syncReferralRewards() {
-  if (!isSupabaseReady() || !telegramUserIdNum) return;
+  if (!isSupabaseReady() || !tg?.initData) return;
   try {
-    const { data, error } = await supabaseClient
-      .from('referrals')
-      .select('id')
-      .eq('referrer_code', 'u' + telegramUserIdNum);
-    if (error || !data) return;
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+      body: { action: 'referral-sync', initData: tg.initData }
+    });
+    if (error || !data?.success) { console.warn('syncRef', error || data); return; }
 
-    localStorage.setItem('garba_friends_count', String(data.length));
-    const seen = parseInt(localStorage.getItem('garba_ref_seen') || '0', 10);
-    if (data.length > seen) {
-      garbaPoints += (data.length - seen) * 500;
-      localStorage.setItem('garba_ref_seen', String(data.length));
+    localStorage.setItem('garba_friends_count', String(data.count));
+    if (data.bonusPoints > 0) {
+      garbaPoints += data.bonusPoints;
       saveProgress();
     }
     refreshWalletUI();
