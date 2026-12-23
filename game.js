@@ -1,5 +1,5 @@
 /* ============================================================
-   GARBA RUSH — Logique du jeu
+   GARBA RUSH — Logique du jeu (corrigé start/submit + anti-409)
    ============================================================ */
 
 /* ===== CONFIGURATION ===== */
@@ -33,6 +33,10 @@ let rafId = null;
 let lastHudScore = -1;
 let telegramUserIdNum = tg?.initDataUnsafe?.user?.id || 0;
 let playerName = tg?.initDataUnsafe?.user?.first_name || 'Abidjan';
+
+// Anti double appels réseau
+let isStartingSession = false;
+let isSubmittingScore = false;
 
 /* ===== TRADUCTIONS ===== */
 const i18n = {
@@ -206,7 +210,6 @@ function captureReferral() {
     const param = tg?.initDataUnsafe?.start_param || '';
     if (!param || !/^[ul][a-zA-Z0-9]{1,19}$/.test(param)) return;
     if (param === getMyReferralCode()) return;
-    // Enregistrement vérifié côté serveur (les doublons sont ignorés)
     if (isSupabaseReady() && tg?.initData) {
       supabaseClient.functions.invoke('register-referral', { body: { initData: tg.initData } })
         .catch(e => console.warn('referral', e));
@@ -294,14 +297,36 @@ let state = {
   timeLeft: 13, maxTime: 13, orderStart: 0
 };
 
-function startGameSession() {
+/* ✅ CORRIGÉ : appelle vraiment action:'start' côté Edge Function */
+async function startGameSession() {
   if (!tg || !tg.initData) return;
+  if (isStartingSession) return;
+  isStartingSession = true;
+
   garbaSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
   sessionStartTime = Date.now();
+
+  if (isSupabaseReady()) {
+    try {
+      const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+        body: {
+          action: 'start',
+          initData: tg.initData,
+          sessionId: garbaSessionId
+        }
+      });
+      if (error) console.warn('start session error:', error);
+      else console.log('Session start OK:', data);
+    } catch (e) {
+      console.warn('start session exception:', e);
+    }
+  }
+  isStartingSession = false;
 }
 
 function startGame(isDaily = false) {
   cancelAnimationFrame(rafId);
+  isSubmittingScore = false;
   state = {
     score: 0, runGarbaEarned: 0, combo: 1, maxCombo: 1, lives: 3,
     districtIdx: 0, clientsInDistrict: 0, totalClientsServed: 0,
@@ -527,26 +552,68 @@ function triggerGameOver() {
 }
 
 /* ===== SUPABASE ===== */
+/* ✅ CORRIGÉ : anti double-envoi + champs alignés sur l'Edge Function */
 async function submitScoreToSupabase() {
-  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId) { console.warn('Soumission annulée'); return; }
+  if (!isSupabaseReady() || !tg || !tg.initData || !garbaSessionId || isSubmittingScore) {
+    console.warn('Soumission ignorée (déjà en cours ou session absente)');
+    return;
+  }
+
+  const sessionToSend = garbaSessionId;
+  isSubmittingScore = true;
+
   try {
     const dist = DISTRICTS[state.districtIdx % DISTRICTS.length];
     const referrerId = localStorage.getItem('garba_referred_by') || null;
+    const durationMs = Date.now() - sessionStartTime;
+
     const { data, error } = await supabaseClient.functions.invoke('submit-score', {
       body: {
-        action: 'submit', initData: tg.initData, sessionId: garbaSessionId,
-        score: Math.round(state.score), pointsEarned: state.runGarbaEarned,
-        districtsConquered: state.districtIdx + 1, clientsServed: state.totalClientsServed,
-        bestCombo: state.maxCombo, quartierReached: dist.name, earlyPlayer: isEarlyPlayer(),
-        referrerId, sessionDurationMs: Date.now() - sessionStartTime,
-        // noms attendus par la fonction submit-score
-        clients: state.totalClientsServed, combo: state.maxCombo,
-        district: dist.name, early: isEarlyPlayer()
+        action: 'submit',
+        initData: tg.initData,
+        sessionId: sessionToSend,
+        score: Math.round(state.score),
+        pointsEarned: state.runGarbaEarned,
+        // noms alignés sur l'Edge Function (snake_case + camelCase)
+        districts_conquered: state.districtIdx + 1,
+        districtsConquered: state.districtIdx + 1,
+        clientsServed: state.totalClientsServed,
+        clients_served: state.totalClientsServed,
+        clientserved: state.totalClientsServed,
+        bestCombo: state.maxCombo,
+        best_combo: state.maxCombo,
+        quartierReached: dist.name,
+        quartier_reached: dist.name,
+        earlyPlayer: isEarlyPlayer(),
+        referrerId,
+        sessionDurationMs: durationMs,
+        session_duration_ms: durationMs
       }
     });
-    if (error) console.error('submit error', error);
-    else { console.log('Score soumis', data); garbaSessionId = null; }
-  } catch(e) { console.error('submit exception', e); }
+
+    if (error) {
+      const status = error?.context?.status ?? error?.status ?? null;
+      if (status === 409) {
+        console.warn('Session déjà soumise (409) — ignoré proprement.');
+      } else if (status === 429) {
+        console.warn('Rate limit 30s (429) — ignoré.');
+      } else {
+        console.error('submit error', error);
+      }
+    } else {
+      console.log('Score soumis ✅', data);
+    }
+  } catch(e) {
+    const msg = String(e?.message || e);
+    if (msg.includes('409') || msg.includes('déjà soumise')) {
+      console.warn('Session déjà soumise (409) — ignoré.');
+    } else {
+      console.error('submit exception', e);
+    }
+  } finally {
+    if (garbaSessionId === sessionToSend) garbaSessionId = null;
+    isSubmittingScore = false;
+  }
 }
 
 async function showLeaderboard() {
