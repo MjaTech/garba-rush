@@ -886,7 +886,195 @@ function shareScoreCard() {
     showFloatingText('Image téléchargée ! 📸');
   }, 'image/png');
 }
+/* ===== ACHIEVEMENTS ===== */
+async function showAchievements() {
+  showScreen('screen-achievements');
+  const list = document.getElementById('achievements-list');
+  list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
 
+  if (!isSupabaseReady() || !tg?.initData) {
+    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Indisponible.</div>';
+    return;
+  }
+
+  try {
+    const [{ data: catalog }, { data: unlocked }] = await Promise.all([
+      supabaseClient.from('achievements_catalog').select('*'),
+      supabaseClient.from('player_achievements').select('code').eq('telegram_id', telegramUserIdNum)
+    ]);
+    const unlockedSet = new Set((unlocked || []).map(u => u.code));
+
+    if (!catalog?.length) {
+      list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Aucun succès configuré.</div>';
+      return;
+    }
+
+    list.innerHTML = catalog.map(a => {
+      const isUnlocked = unlockedSet.has(a.code);
+      const title = currentLang === 'fr' ? a.title_fr : a.title_en;
+      const desc = currentLang === 'fr' ? a.desc_fr : a.desc_en;
+      return `
+        <div class="ach-row ${isUnlocked ? 'unlocked' : 'locked'}">
+          <div class="ach-icon">${a.icon}</div>
+          <div class="ach-info">
+            <div class="ach-title">${escapeHTML(title)}</div>
+            <div class="ach-desc">${escapeHTML(desc)}</div>
+          </div>
+          <div class="ach-reward">${isUnlocked ? '✅' : '+' + a.reward_points + ' pts'}</div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
+  }
+}
+
+/* ===== BOUTIQUE ===== */
+let currentShopItems = [];
+let currentInventoryCodes = new Set();
+
+async function callShop(op, extra = {}) {
+  const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+    body: { action: 'shop', op, initData: tg.initData, ...extra }
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function showStore() {
+  showScreen('screen-store');
+  const list = document.getElementById('store-list');
+  const pointsEl = document.getElementById('store-points');
+  list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Chargement...</div>';
+
+  if (!isSupabaseReady() || !tg?.initData) {
+    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Indisponible.</div>';
+    return;
+  }
+
+  try {
+    const data = await callShop('list');
+    currentShopItems = data.items || [];
+    currentInventoryCodes = new Set((data.inventory || []).map(i => i.item_code));
+    const totalPoints = data.totalPoints || 0;
+    pointsEl.textContent = `${totalPoints.toLocaleString('fr-FR')} pts`;
+
+    if (!currentShopItems.length) {
+      list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Boutique vide.</div>';
+      return;
+    }
+
+    list.innerHTML = currentShopItems.map(item => {
+      const owned = currentInventoryCodes.has(item.code);
+      const canBuy = !owned && totalPoints >= item.price_points;
+      const title = currentLang === 'fr' ? item.title_fr : item.title_en;
+      const desc = currentLang === 'fr' ? item.desc_fr : item.desc_en;
+      return `
+        <div class="store-row">
+          <div class="store-icon">${item.icon}</div>
+          <div class="store-info">
+            <div class="store-title">${escapeHTML(title)}</div>
+            <div class="store-desc">${escapeHTML(desc)}</div>
+          </div>
+          ${owned
+            ? `<button class="store-buy owned" disabled>✅ Possédé</button>`
+            : `<button class="store-buy" ${canBuy ? '' : 'disabled'} onclick="buyStoreItem('${item.code}')">${item.price_points.toLocaleString('fr-FR')} pts</button>`
+          }
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = '<div style="text-align:center; padding:20px; color:#d4bfa8;">Erreur de chargement.</div>';
+  }
+}
+
+async function buyStoreItem(code) {
+  try {
+    haptic('medium');
+    const data = await callShop('buy', { itemCode: code });
+    if (data?.success) {
+      showFloatingText('🎉 Achat réussi !', '#4ade80');
+      await showStore();
+    } else {
+      showFloatingText('❌ ' + (data?.error || 'Erreur'), '#e63946');
+    }
+  } catch (e) {
+    console.error(e);
+    showFloatingText('❌ Achat impossible', '#e63946');
+  }
+}
+
+/* ===== TUTORIAL ===== */
+const TUTORIAL_STEPS = [
+  { icon: '🍛', titleFr: 'Bienvenue au Garbadrome !', titleEn: 'Welcome to the Garbadrome!', textFr: 'Tu es le chef du garba à Abidjan. Sers les clients le plus vite possible pour gagner des FCFA et des points $GARBA.', textEn: 'You are Abidjan\'s garba chef. Serve customers fast to earn FCFA and $GARBA points.' },
+  { icon: '🧾', titleFr: 'Lis la commande', titleEn: 'Read the order', textFr: 'Chaque client affiche les ingrédients voulus en haut. Clique sur les bons ingrédients pour remplir son assiette.', textEn: 'Each customer shows the wanted ingredients at the top. Tap the right ingredients to fill their plate.' },
+  { icon: '⚡', titleFr: 'Combo & Rush', titleEn: 'Combo & Rush', textFr: 'Enchaîne les clients servis sans erreur pour monter ton combo. À partir de x4, tu passes en Heure de Pointe (x2 FCFA).', textEn: 'Serve customers without mistakes to build your combo. From x4, you enter Rush Hour (x2 FCFA).' },
+  { icon: '🪙', titleFr: 'Gagne des $GARBA', titleEn: 'Earn $GARBA', textFr: 'Chaque FCFA gagné te rapporte 0,1 point $GARBA. Utilise-les dans la Boutique pour des bonus et cosmétiques !', textEn: 'Every FCFA earned gives you 0.1 $GARBA point. Spend them in the Store for boosts and cosmetics!' }
+];
+
+let tutorialStep = 0;
+
+function maybeShowTutorial() {
+  try {
+    const doneLocal = localStorage.getItem('garba_tutorial_done') === '1';
+    if (doneLocal) return;
+    tutorialStep = 0;
+    document.getElementById('tutorial-overlay').classList.remove('hidden');
+    renderTutorialStep();
+  } catch (_) {}
+}
+
+function renderTutorialStep() {
+  const s = TUTORIAL_STEPS[tutorialStep];
+  document.getElementById('tutorial-icon').textContent = s.icon;
+  document.getElementById('tutorial-title').textContent = currentLang === 'fr' ? s.titleFr : s.titleEn;
+  document.getElementById('tutorial-text').textContent = currentLang === 'fr' ? s.textFr : s.textEn;
+  const dots = document.getElementById('tutorial-dots');
+  dots.innerHTML = TUTORIAL_STEPS.map((_, i) =>
+    `<div class="tutorial-dot ${i === tutorialStep ? 'active' : ''}"></div>`
+  ).join('');
+  document.getElementById('tutorial-next').textContent =
+    tutorialStep === TUTORIAL_STEPS.length - 1
+      ? (currentLang === 'fr' ? 'C\'est parti ! 🚀' : 'Let\'s go! 🚀')
+      : (currentLang === 'fr' ? 'Suivant →' : 'Next →');
+}
+
+function nextTutorialStep() {
+  tutorialStep += 1;
+  if (tutorialStep >= TUTORIAL_STEPS.length) {
+    finishTutorial();
+  } else {
+    renderTutorialStep();
+  }
+}
+
+async function finishTutorial() {
+  document.getElementById('tutorial-overlay').classList.add('hidden');
+  localStorage.setItem('garba_tutorial_done', '1');
+
+  if (!isSupabaseReady() || !tg?.initData) return;
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('submit-score', {
+      body: { action: 'tutorial', initData: tg.initData }
+    });
+    if (!error && data?.success && !data.alreadyDone) {
+      garbaPoints += data.bonusPoints || 100;
+      localStorage.setItem('garba_airdrop_points', String(garbaPoints));
+      refreshWalletUI();
+      showFloatingText('🎁 +100 pts tutoriel !', '#4ade80');
+    }
+  } catch (e) {
+    console.warn('tutorial sync', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('tutorial-next');
+  if (btn) btn.addEventListener('click', nextTutorialStep);
+  setTimeout(maybeShowTutorial, 600);
+});
 /* ===== INITIALISATION ===== */
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Garba Rush init...');
