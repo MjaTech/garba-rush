@@ -750,6 +750,20 @@ async function submitScoreToSupabase() {
       }
     } else {
       console.log('Score soumis ✅', data);
+
+if (data?.newAchievements?.length) {
+  data.newAchievements.forEach((a, i) => {
+    setTimeout(() => {
+      showFloatingText(`${a.icon} ${a.title} +${a.rewardPoints} pts`, '#FFD700');
+    }, 900 + i * 900);
+  });
+}
+
+if (data?.bonusPoints) {
+  garbaPoints += data.bonusPoints;
+  localStorage.setItem('garba_airdrop_points', String(garbaPoints));
+  refreshWalletUI();
+}
     }
   } catch (e) {
     const msg = String(e?.message || e);
